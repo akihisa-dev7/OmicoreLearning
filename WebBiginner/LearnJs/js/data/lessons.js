@@ -1,0 +1,14 @@
+/* ── Lesson registry ── */
+const LESSONS = [
+  LESSON_00,
+  LESSON_01,
+  LESSON_02,
+  LESSON_02A,
+  LESSON_03,
+  LESSON_04,
+  LESSON_05,
+  LESSON_06,
+  LESSON_07,
+  LESSON_08,
+  LESSON_09,
+];

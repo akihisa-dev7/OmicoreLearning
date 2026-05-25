@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTMLを学ぼう！🌟</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============================================================
+     SLIDE SECTION
+============================================================ -->
+<div id="slide-section">
+  <div class="slide-counter" id="slide-counter">1 / 10</div>
+
+  <div class="slide-wrapper">
+
+    <!-- SLIDE 1: TITLE -->
+    <div class="slide active" id="s1">
+      <div class="slide-deco" style="width:300px;height:300px;background:linear-gradient(135deg,#667eea,#f093fb);right:-80px;top:-80px;"></div>
+      <span class="s1-emoji">🌐 📄 ✨</span>
+      <h1 class="s1-title">HTMLを<br>学ぼう！</h1>
+      <p class="s1-sub">Webページを作る、最初の一歩を踏み出そう！</p>
+      <button class="btn-primary" onclick="goToSlide(1)">さあ始めよう <span>→</span></button>
+    </div>
+
+    <!-- SLIDE 2: WHAT IS HTML -->
+    <div class="slide" id="s2">
+      <div class="slide-deco" style="width:260px;height:260px;background:#667eea;right:-60px;top:-60px;"></div>
+      <h2>🤔 HTMLって何だろう？</h2>
+      <p><strong>HTML</strong> は <strong>HyperText Markup Language</strong> の略。<br>ブラウザに「このページはこんな構造だよ」と伝える言語！</p>
+      <div class="acronym-list">
+        <div class="acronym-row" style="background:#ede9fe;">
+          <span class="a-letter" style="color:#7c3aed;">H</span>
+          <div><div class="a-word" style="color:#7c3aed;">Hyper</div><div class="a-desc">リンクでつながった・超〜 という意味</div></div>
+        </div>
+        <div class="acronym-row" style="background:#dbeafe;">
+          <span class="a-letter" style="color:#1d4ed8;">T</span>
+          <div><div class="a-word" style="color:#1d4ed8;">Text</div><div class="a-desc">文字・テキスト</div></div>
+        </div>
+        <div class="acronym-row" style="background:#dcfce7;">
+          <span class="a-letter" style="color:#15803d;">M</span>
+          <div><div class="a-word" style="color:#15803d;">Markup</div><div class="a-desc">タグで文章の構造を「しるし」として書き込む</div></div>
+        </div>
+        <div class="acronym-row" style="background:#fef3c7;">
+          <span class="a-letter" style="color:#b45309;">L</span>
+          <div><div class="a-word" style="color:#b45309;">Language</div><div class="a-desc">コンピュータへの指示をする言語</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: WHAT IS A BROWSER -->
+    <div class="slide" id="s3">
+      <div class="slide-deco" style="width:240px;height:240px;background:#4285f4;right:-55px;top:-55px;"></div>
+      <h2>🌍 ブラウザって何だろう？</h2>
+      <p>インターネットのページを見るための<strong>アプリ</strong>のこと。<br>HTML を受け取って、人間が読める画面に変えてくれる「翻訳機」だよ！</p>
+      <div class="browser-row">
+        <div class="browser-card bc-chrome">
+          <span class="browser-icon">🔵</span>
+          <span class="browser-name">Chrome</span>
+          <span class="browser-maker">Google</span>
+        </div>
+        <div class="browser-card bc-firefox">
+          <span class="browser-icon">🦊</span>
+          <span class="browser-name">Firefox</span>
+          <span class="browser-maker">Mozilla</span>
+        </div>
+        <div class="browser-card bc-safari">
+          <span class="browser-icon">🧭</span>
+          <span class="browser-name">Safari</span>
+          <span class="browser-maker">Apple</span>
+        </div>
+        <div class="browser-card bc-edge">
+          <span class="browser-icon">🌊</span>
+          <span class="browser-name">Edge</span>
+          <span class="browser-maker">Microsoft</span>
+        </div>
+      </div>
+      <div class="browser-transform">
+        <div class="bt-box bt-code">
+          &lt;h1&gt;こんにちは&lt;/h1&gt;<br>
+          &lt;p&gt;HTML楽しい！&lt;/p&gt;
+        </div>
+        <div class="bt-arrow">
+          →<br>
+          <span class="bt-arrow-label">ブラウザが<br>解釈・描画</span>
+        </div>
+        <div class="bt-box bt-page">
+          <strong style="font-size:1.1rem;">こんにちは</strong><br>
+          HTML楽しい！
+        </div>
+      </div>
+      <div class="browser-note">
+        💡 今あなたが使っているのも、ブラウザ！HTMLを書いて保存するだけで、ブラウザがすぐに表示してくれる。だから環境構築ゼロで始められるのが HTML の強みだよ。
+      </div>
+    </div>
+
+    <!-- SLIDE 4: HOW HTML WORKS -->
+    <div class="slide" id="s4">
+      <div class="slide-deco" style="width:240px;height:240px;background:#38bdf8;left:-55px;bottom:-55px;"></div>
+      <h2>🌐 URLを開くと何が起きてるの？</h2>
+      <p>実は裏でブラウザとサーバーがこんなやりとりをしてるよ！</p>
+      <div class="render-flow">
+        <div class="rf-step rf-you">
+          <span class="rf-icon">📝</span>
+          <span class="rf-label">HTMLを<br>書く</span>
+        </div>
+        <span class="rf-arrow">→</span>
+        <div class="rf-step rf-server">
+          <span class="rf-icon">🖥️</span>
+          <span class="rf-label">サーバーに<br>置く</span>
+        </div>
+        <span class="rf-arrow">→</span>
+        <div class="rf-step rf-url">
+          <span class="rf-icon">🌍</span>
+          <span class="rf-label">URLに<br>アクセス</span>
+        </div>
+        <span class="rf-arrow">→</span>
+        <div class="rf-step rf-recv">
+          <span class="rf-icon">📦</span>
+          <span class="rf-label">HTMLを<br>受け取る</span>
+        </div>
+        <span class="rf-arrow">→</span>
+        <div class="rf-step rf-render">
+          <span class="rf-icon">✨</span>
+          <span class="rf-label">画面に<br>表示！</span>
+        </div>
+      </div>
+      <div class="render-tips">
+        <div class="rtip rtip-you">
+          🙋 URL を叩く ＝ サーバーへ「このページちょうだい！」ってお願いしてる
+        </div>
+        <div class="rtip rtip-server">
+          🖥️ サーバーが「はいよ！」と HTML ファイルをそのまま返してくれる（これが <span class="rtip-keyword" style="background:#bfdbfe;color:#1e3a5f;">HTTP 通信</span>）
+        </div>
+        <div class="rtip rtip-render">
+          🌐 ブラウザが HTML を <strong>上から順番に読んで</strong>（＝ <span class="rtip-keyword" style="background:#fde68a;color:#78350f;">パース</span>）、画面を組み立てる（＝ <span class="rtip-keyword" style="background:#fde68a;color:#78350f;">レンダリング</span>）！
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: FRONTEND VS BACKEND -->
+    <div class="slide" id="s5">
+      <div class="slide-deco" style="width:230px;height:230px;background:#f97316;right:-55px;top:-55px;"></div>
+      <h2>🖥️ フロントエンド vs バックエンド</h2>
+      <p>Webには「<strong>ブラウザで動く</strong>」言語と「<strong>サーバーで動く</strong>」言語の 2 種類があるよ！</p>
+      <div class="fb-compare">
+        <div class="fb-side fb-front">
+          <div class="fb-head">🌐 フロントエンド</div>
+          <div class="fb-where">
+            あなたのブラウザで動く
+            <span class="fb-where-badge badge-browser">クライアントサイド</span>
+          </div>
+          <div class="fb-langs">
+            <span class="fb-lang l-html">HTML</span>
+            <span class="fb-lang l-css">CSS</span>
+            <span class="fb-lang l-js">JavaScript</span>
+          </div>
+          <p class="fb-desc">
+            ユーザーが<strong>見て・触れる</strong>部分を作る。<br>
+            サーバーからダウンロードされてブラウザの中で実行される。<br>
+            → 今学んでいるのがこっち！✨
+          </p>
+        </div>
+        <div class="fb-vs">VS</div>
+        <div class="fb-side fb-back">
+          <div class="fb-head">🖥️ バックエンド</div>
+          <div class="fb-where">
+            サーバー側で動く
+            <span class="fb-where-badge badge-server">サーバーサイド</span>
+          </div>
+          <div class="fb-langs">
+            <span class="fb-lang l-py">Python</span>
+            <span class="fb-lang l-rb">Ruby</span>
+            <span class="fb-lang l-php">PHP</span>
+            <span class="fb-lang l-go">Go</span>
+            <span class="fb-lang l-java">Java</span>
+          </div>
+          <p class="fb-desc">
+            <strong>データの処理・保存・ログイン</strong>など裏側の仕事をする。<br>
+            ユーザーには直接見えない。<br>
+            → HTML を生成して返すのも仕事のひとつ。
+          </p>
+        </div>
+      </div>
+      <div class="fb-note">
+        💡 Python などバックエンドはサーバーで動くから、ユーザーのパソコンには何もインストールしなくてOK！一方 HTML は受け取ってからブラウザが直接動かすよ。
+      </div>
+    </div>
+
+    <!-- SLIDE 6: THREE PILLARS -->
+    <div class="slide" id="s6">
+      <div class="slide-deco" style="width:250px;height:250px;background:#43e97b;right:-60px;bottom:-60px;"></div>
+      <h2>🏗️ Webを支える 3 本柱</h2>
+      <p>Webページは 3 つの技術が組み合わさってできているよ。今日学ぶのは基盤の <strong style="color:#7c3aed;">HTML</strong>！</p>
+      <div class="three-cols">
+        <div class="pillar-card" style="background:#ede9fe;">
+          <span class="pillar-icon">🦴</span>
+          <div class="pillar-name" style="color:#7c3aed;">HTML</div>
+          <div class="pillar-desc">ページの<strong>構造・骨格</strong><br>「何があるか」を決める</div>
+        </div>
+        <div class="pillar-card" style="background:#fce7f3;">
+          <span class="pillar-icon">🎨</span>
+          <div class="pillar-name" style="color:#be185d;">CSS</div>
+          <div class="pillar-desc">ページの<strong>見た目・色</strong><br>「どう見えるか」を決める</div>
+        </div>
+        <div class="pillar-card" style="background:#fef3c7;">
+          <span class="pillar-icon">⚡</span>
+          <div class="pillar-name" style="color:#92400e;">JavaScript</div>
+          <div class="pillar-desc">ページの<strong>動き・機能</strong><br>「どう動くか」を決める</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 7: TAGS -->
+    <div class="slide" id="s7">
+      <div class="slide-deco" style="width:240px;height:240px;background:#f7971e;right:-50px;top:-50px;"></div>
+      <h2>🏷️ 「タグ」って何？</h2>
+      <p>HTMLは <strong>タグ</strong> を使って文章の役割を表す。タグは <code style="background:#f3f4f6;padding:2px 6px;border-radius:4px;font-family:monospace;">&lt; &gt;</code> で囲む！</p>
+      <div class="tag-viz">
+        <div class="tag-code-line">
+          <span class="t-open">&lt;</span><span class="t-name">h1</span><span class="t-open">&gt;</span>
+          &nbsp;<span class="t-cont">こんにちは！</span>&nbsp;
+          <span class="t-close">&lt;/</span><span class="t-name">h1</span><span class="t-close">&gt;</span>
+        </div>
+        <div class="tag-labels">
+          <div class="tag-lbl"><span>↑</span>開始タグ</div>
+          <div class="tag-lbl" style="color:#a6e3a1;"><span>↑</span>コンテンツ</div>
+          <div class="tag-lbl"><span>↑</span>終了タグ</div>
+        </div>
+      </div>
+      <div class="tag-tips">
+        <div class="tip-box" style="background:#f0fdf4;border-left:4px solid #16a34a;">
+          <strong style="color:#15803d;">✅ ほとんどのタグ</strong><br>
+          <small style="color:#555;">開始＆終了タグのセット</small>
+        </div>
+        <div class="tip-box" style="background:#fff7ed;border-left:4px solid #ea580c;">
+          <strong style="color:#c2410c;">⚠️ 一部のタグ</strong><br>
+          <small style="color:#555;">&lt;img&gt; など単独で使う</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 8: BASIC STRUCTURE -->
+    <div class="slide" id="s8">
+      <div class="slide-deco" style="width:220px;height:220px;background:#89b4fa;left:-50px;top:-50px;"></div>
+      <h2>📋 HTMLの基本構造</h2>
+      <p>すべての HTML ファイルはこの形がベース。まずは形を眺めてみよう！</p>
+      <div class="code-block">
+        <div><span class="cb-o">&lt;!DOCTYPE html&gt;</span>&nbsp;<span class="cb-c">← 「これはHTMLです」宣言</span></div>
+        <div><span class="cb-b">&lt;html</span> lang="ja"<span class="cb-b">&gt;</span></div>
+        <div class="cb-i1"><span class="cb-b">&lt;head&gt;</span>&nbsp;<span class="cb-c">← ページ情報（画面に表示されない）</span></div>
+        <div class="cb-i2"><span class="cb-g">&lt;title&gt;</span><span class="cb-y">ページのタイトル</span><span class="cb-g">&lt;/title&gt;</span></div>
+        <div class="cb-i1"><span class="cb-b">&lt;/head&gt;</span></div>
+        <div class="cb-i1"><span class="cb-b">&lt;body&gt;</span>&nbsp;<span class="cb-c">← ここに表示内容を書く！ ✍️</span></div>
+        <div class="cb-i2"><span style="color:#a6e3a1;">見出し・文章・画像など...</span></div>
+        <div class="cb-i1"><span class="cb-b">&lt;/body&gt;</span></div>
+        <div><span class="cb-b">&lt;/html&gt;</span></div>
+      </div>
+    </div>
+
+    <!-- SLIDE 9: COMMON TAGS -->
+    <div class="slide" id="s9">
+      <div class="slide-deco" style="width:220px;height:220px;background:#ff6584;right:-50px;bottom:-50px;"></div>
+      <h2>🎯 よく使うタグ一覧</h2>
+      <p>演習でこれらを実際に動かしてみよう！</p>
+      <div class="tag-grid-2">
+        <div class="tag-chip-row" style="background:#ede9fe;">
+          <span class="chip" style="background:#7c3aed;color:white;">&lt;h1&gt;〜&lt;h6&gt;</span>
+          <div><div class="chip-label">見出し</div><div class="chip-sub">大見出し〜小見出し</div></div>
+        </div>
+        <div class="tag-chip-row" style="background:#dbeafe;">
+          <span class="chip" style="background:#1d4ed8;color:white;">&lt;p&gt;</span>
+          <div><div class="chip-label">段落</div><div class="chip-sub">文章のまとまり</div></div>
+        </div>
+        <div class="tag-chip-row" style="background:#dcfce7;">
+          <span class="chip" style="background:#15803d;color:white;">&lt;a&gt;</span>
+          <div><div class="chip-label">リンク</div><div class="chip-sub">別ページへジャンプ</div></div>
+        </div>
+        <div class="tag-chip-row" style="background:#fee2e2;">
+          <span class="chip" style="background:#dc2626;color:white;">&lt;img&gt;</span>
+          <div><div class="chip-label">画像</div><div class="chip-sub">画像を表示する</div></div>
+        </div>
+        <div class="tag-chip-row" style="background:#fae8ff;">
+          <span class="chip" style="background:#a21caf;color:white;">&lt;ul&gt; &lt;li&gt;</span>
+          <div><div class="chip-label">リスト</div><div class="chip-sub">箇条書き・番号付き</div></div>
+        </div>
+        <div class="tag-chip-row" style="background:#dcfce7;">
+          <span class="chip" style="background:#15803d;color:white;">&lt;div&gt;</span>
+          <div><div class="chip-label">ブロック</div><div class="chip-sub">コンテンツをグループ化</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 10: LET'S GO -->
+    <div class="slide" id="s10" style="text-align:center;align-items:center;">
+      <div class="slide-deco" style="width:280px;height:280px;background:#43e97b;right:-70px;top:-70px;"></div>
+      <span class="go-emoji">✍️</span>
+      <h2 class="go-title">さあ、実際に<br>書いてみよう！</h2>
+      <p class="go-sub">読むだけでは覚えられない！<br>コードを書いて、その場でブラウザに表示してみよう🚀</p>
+      <p class="go-note">書いた HTML が右側にリアルタイム表示されるよ</p>
+      <button class="btn-exercise" onclick="startExercise()">🎮 演習を始める！</button>
+    </div>
+
+  </div><!-- /.slide-wrapper -->
+
+  <!-- Navigation -->
+  <div class="slide-nav">
+    <button class="nav-btn" id="prev-btn" onclick="changeSlide(-1)" disabled>◀</button>
+    <div class="dots" id="dots"></div>
+    <button class="nav-btn" id="next-btn" onclick="changeSlide(1)">▶</button>
+  </div>
+
+</div><!-- /#slide-section -->
+
+
+<!-- ============================================================
+     EXERCISE SECTION
+============================================================ -->
+<div id="exercise-section" class="hidden">
+
+  <!-- Header: back + progress + phase indicator -->
+  <div class="ex-header">
+    <button class="btn-back" onclick="backToSlides()">← スライドへ</button>
+    <div class="ex-progress" id="ex-progress"><!-- JS が生成 --></div>
+    <div class="phase-ind">
+      <span class="pi-item active" id="pi-learn">📖 学習</span>
+      <span class="pi-sep">→</span>
+      <span class="pi-item" id="pi-ex">✏️ 演習</span>
+    </div>
+  </div>
+
+  <!-- ── LEARNING PHASE ── -->
+  <div id="learn-phase">
+    <div class="learn-body">
+      <div class="learn-card" id="learn-card"><!-- JS が生成 --></div>
+    </div>
+    <div class="learn-footer">
+      <button class="ln-nav" id="ln-prev" onclick="changeLearnSlide(-1)" disabled>◀ 前へ</button>
+      <div class="ln-dots" id="ln-dots"></div>
+      <button class="ln-nav" id="ln-next" onclick="changeLearnSlide(1)">次へ ▶</button>
+      <button class="ln-nav ln-go hidden" id="ln-go" onclick="startChallenge()">✏️ 演習に挑戦！</button>
+    </div>
+  </div>
+
+  <!-- ── CHALLENGE PHASE ── -->
+  <div id="challenge-phase" class="hidden">
+    <div class="ch-wrap">
+
+      <!-- Left: task info + editor -->
+      <div class="ch-left">
+        <div class="ch-task" id="ch-task"><!-- JS が生成 --></div>
+        <div class="editor-toolbar">
+          <span class="editor-label">📝 コードエディタ</span>
+          <div class="editor-btns">
+            <button class="btn-hint" id="btn-hint" onclick="toggleHint()">💡 ヒント</button>
+            <button class="btn-run" onclick="runCode()">▶ 実行</button>
+          </div>
+        </div>
+        <div class="hint-box hidden" id="hint-box"></div>
+        <textarea id="code-editor" spellcheck="false" placeholder="ここに HTML を書こう！"></textarea>
+        <div class="ch-footer">
+          <button class="btn-back-learn" onclick="backToLearn()">← 解説に戻る</button>
+          <button class="btn-grade" onclick="gradeCode()">📊 採点する</button>
+          <button class="btn-next-lesson" id="btn-next-lesson" onclick="nextLesson()">次のタグへ →</button>
+        </div>
+      </div>
+
+      <!-- Right: preview -->
+      <div class="preview-panel">
+        <div class="preview-bar">
+          <div class="win-dots">
+            <div class="win-dot" style="background:#ff5f57;"></div>
+            <div class="win-dot" style="background:#febc2e;"></div>
+            <div class="win-dot" style="background:#28c840;"></div>
+          </div>
+          <span class="preview-label">👁️ プレビュー（レンダリング結果）</span>
+          <div style="margin-left:auto;display:flex;align-items:center;gap:6px;">
+            <div class="auto-run-dot"></div>
+            <span class="auto-run-label">自動更新中</span>
+          </div>
+        </div>
+        <iframe id="preview-iframe"></iframe>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── SCORE OVERLAY ── -->
+  <div id="score-overlay" class="score-overlay hidden">
+    <div class="score-panel">
+      <div class="score-panel-title">📊 採点結果</div>
+      <div class="score-circle-wrap">
+        <svg class="score-ring" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="#2a2a4a" stroke-width="10"/>
+          <circle id="score-ring-fill" cx="60" cy="60" r="52" fill="none"
+                  stroke="#43e97b" stroke-width="10" stroke-linecap="round"
+                  stroke-dasharray="326.73" stroke-dashoffset="326.73"
+                  transform="rotate(-90 60 60)"/>
+        </svg>
+        <div class="score-num-wrap">
+          <span class="score-num" id="score-num">0</span>
+          <span class="score-unit">点</span>
+        </div>
+      </div>
+      <div class="score-message" id="score-message"></div>
+      <div class="score-checks" id="score-checks"></div>
+      <div class="score-panel-footer">
+        <button class="btn-retry" onclick="closeScorePanel()">✏️ もう一度</button>
+        <button class="btn-next-score" id="btn-next-score" onclick="nextLesson()">次のタグへ →</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /#exercise-section -->
+
+<script src="js/data/lessons/lesson_00_semantic.js"></script>
+<script src="js/data/lessons/lesson_01_heading.js"></script>
+<script src="js/data/lessons/lesson_02_text.js"></script>
+<script src="js/data/lessons/lesson_03_link.js"></script>
+<script src="js/data/lessons/lesson_04_image.js"></script>
+<script src="js/data/lessons/lesson_05_list.js"></script>
+<script src="js/data/lessons/lesson_06_classid.js"></script>
+<script src="js/data/lessons/lesson_07_div.js"></script>
+<script src="js/data/lessons/lesson_08_form.js"></script>
+<script src="js/data/lessons/lesson_09_data.js"></script>
+<script src="js/data/lessons/lesson_10_script.js"></script>
+<script src="js/data/lessons/lesson_11_dom.js"></script>
+<script src="js/data/lessons.js"></script>
+<script src="js/slides.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/grader.js"></script>
+<script src="js/exercise.js"></script>
+</body>
+</html>

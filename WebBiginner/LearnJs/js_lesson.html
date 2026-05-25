@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JavaScript 入門</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ══ INTRO SLIDES ══ -->
+<section id="slides-section">
+  <div class="slide-bg"></div>
+
+  <div class="slide-container">
+    <!-- Slide 01 -->
+    <div class="slide active" data-index="1">
+      <div class="slide-number">01 / 10</div>
+      <div class="slide-icon">⚡</div>
+      <h1 class="slide-title">JavaScript とは？</h1>
+      <p class="slide-subtitle">Web ページに「動き」と「インタラクション」を与える言語</p>
+      <div class="slide-card">
+        <p>HTML がページの<strong>構造</strong>、CSS が<strong>見た目</strong>、そして JavaScript が<strong>動作</strong>を担当します。</p>
+        <div class="role-grid">
+          <div class="role-item role-html">📄 HTML<br><small>構造・内容</small></div>
+          <div class="role-item role-css">🎨 CSS<br><small>見た目・スタイル</small></div>
+          <div class="role-item role-js">⚡ JS<br><small>動作・インタラクション</small></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 02 -->
+    <div class="slide" data-index="2">
+      <div class="slide-number">02 / 10</div>
+      <div class="slide-icon">💬</div>
+      <h1 class="slide-title">console.log</h1>
+      <p class="slide-subtitle">JavaScript の「Hello World」— 値を出力する</p>
+      <div class="slide-card">
+        <div class="code-snippet">console.log(<span class="str">"Hello, World!"</span>);<br>console.log(<span class="num">42</span>);<br>console.log(<span class="kw">true</span>);</div>
+        <div class="output-box">Hello, World!<br>42<br>true</div>
+        <p class="note">💡 <code>console.log()</code> はブラウザの開発者ツールやコンソールに値を表示します。</p>
+      </div>
+    </div>
+
+    <!-- Slide 03 -->
+    <div class="slide" data-index="3">
+      <div class="slide-number">03 / 10</div>
+      <div class="slide-icon">📦</div>
+      <h1 class="slide-title">変数（let / const）</h1>
+      <p class="slide-subtitle">データを名前付きで保存する</p>
+      <div class="slide-card">
+        <div class="code-snippet"><span class="kw">let</span> name = <span class="str">"Alice"</span>;   <span class="cmt">// 変更できる</span><br><span class="kw">const</span> age = <span class="num">20</span>;    <span class="cmt">// 変更不可</span><br><br>console.log(name); <span class="cmt">// Alice</span><br>name = <span class="str">"Bob"</span>;<br>console.log(name); <span class="cmt">// Bob</span></div>
+        <p class="note">✅ 基本は <code>const</code> を使い、再代入が必要なときだけ <code>let</code> を使おう！</p>
+      </div>
+    </div>
+
+    <!-- Slide 04 -->
+    <div class="slide" data-index="4">
+      <div class="slide-number">04 / 10</div>
+      <div class="slide-icon">🔢</div>
+      <h1 class="slide-title">データ型と演算子</h1>
+      <p class="slide-subtitle">数値・文字列・真偽値と計算</p>
+      <div class="slide-card">
+        <div class="code-snippet"><span class="cmt">// 数値</span><br><span class="kw">const</span> x = <span class="num">10</span> + <span class="num">5</span>;  <span class="cmt">// 15</span><br><span class="cmt">// 文字列</span><br><span class="kw">const</span> s = <span class="str">"Hello"</span> + <span class="str">" JS"</span>; <span class="cmt">// "Hello JS"</span><br><span class="cmt">// 真偽値</span><br><span class="kw">const</span> ok = <span class="num">10</span> &gt; <span class="num">5</span>;   <span class="cmt">// true</span></div>
+        <p class="note">💡 <code>+</code> は数値なら加算、文字列なら結合になります。</p>
+      </div>
+    </div>
+
+    <!-- Slide 05 -->
+    <div class="slide" data-index="5">
+      <div class="slide-number">05 / 10</div>
+      <div class="slide-icon">🔀</div>
+      <h1 class="slide-title">条件分岐（if / else）</h1>
+      <p class="slide-subtitle">条件によって処理を変える</p>
+      <div class="slide-card">
+        <div class="code-snippet"><span class="kw">const</span> score = <span class="num">75</span>;<br><br><span class="kw">if</span> (score &gt;= <span class="num">80</span>) {<br>  console.log(<span class="str">"合格"</span>);<br>} <span class="kw">else if</span> (score &gt;= <span class="num">60</span>) {<br>  console.log(<span class="str">"もう少し"</span>);<br>} <span class="kw">else</span> {<br>  console.log(<span class="str">"不合格"</span>);<br>}</div>
+        <div class="output-box">もう少し</div>
+      </div>
+    </div>
+
+    <!-- Slide 06 -->
+    <div class="slide" data-index="6">
+      <div class="slide-number">06 / 10</div>
+      <div class="slide-icon">🔁</div>
+      <h1 class="slide-title">繰り返し（for ループ）</h1>
+      <p class="slide-subtitle">同じ処理を何度も実行する</p>
+      <div class="slide-card">
+        <div class="code-snippet"><span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">1</span>; i &lt;= <span class="num">5</span>; i++) {<br>  console.log(<span class="str">"No."</span> + i);<br>}</div>
+        <div class="output-box">No.1<br>No.2<br>No.3<br>No.4<br>No.5</div>
+      </div>
+    </div>
+
+    <!-- Slide 07 -->
+    <div class="slide" data-index="7">
+      <div class="slide-number">07 / 10</div>
+      <div class="slide-icon">🔧</div>
+      <h1 class="slide-title">関数（function）</h1>
+      <p class="slide-subtitle">処理をまとめて再利用する</p>
+      <div class="slide-card">
+        <div class="code-snippet"><span class="kw">function</span> greet(name) {<br>  <span class="kw">return</span> <span class="str">"Hello, "</span> + name + <span class="str">"!"</span>;<br>}<br><br>console.log(greet(<span class="str">"Alice"</span>));<br>console.log(greet(<span class="str">"Bob"</span>));</div>
+        <div class="output-box">Hello, Alice!<br>Hello, Bob!</div>
+        <p class="note">✅ アロー関数 <code>const greet = (name) => "Hello, " + name;</code> でも書けます！</p>
+      </div>
+    </div>
+
+    <!-- Slide 08 -->
+    <div class="slide" data-index="8">
+      <div class="slide-number">08 / 10</div>
+      <div class="slide-icon">📋</div>
+      <h1 class="slide-title">配列（Array）</h1>
+      <p class="slide-subtitle">複数の値をまとめて管理する</p>
+      <div class="slide-card">
+        <div class="code-snippet"><span class="kw">const</span> fruits = [<span class="str">"apple"</span>, <span class="str">"banana"</span>, <span class="str">"cherry"</span>];<br><br>console.log(fruits[<span class="num">0</span>]); <span class="cmt">// apple</span><br>console.log(fruits.length); <span class="cmt">// 3</span><br><br>fruits.forEach(f =&gt; console.log(f));</div>
+        <div class="output-box">apple<br>banana<br>cherry</div>
+      </div>
+    </div>
+
+    <!-- Slide 09 -->
+    <div class="slide" data-index="9">
+      <div class="slide-number">09 / 10</div>
+      <div class="slide-icon">🗂️</div>
+      <h1 class="slide-title">オブジェクト（Object）</h1>
+      <p class="slide-subtitle">名前付きのデータを構造化する</p>
+      <div class="slide-card">
+        <div class="code-snippet"><span class="kw">const</span> user = {<br>  name: <span class="str">"Alice"</span>,<br>  age: <span class="num">25</span>,<br>  isAdmin: <span class="kw">false</span><br>};<br><br>console.log(user.name);  <span class="cmt">// Alice</span><br>console.log(user.age);   <span class="cmt">// 25</span></div>
+        <p class="note">💡 オブジェクトはキー（名前）と値のペアで情報を管理します。</p>
+      </div>
+    </div>
+
+    <!-- Slide 10 -->
+    <div class="slide" data-index="10">
+      <div class="slide-number">10 / 10</div>
+      <div class="slide-icon">🎯</div>
+      <h1 class="slide-title">DOM 操作</h1>
+      <p class="slide-subtitle">JavaScript で HTML を動的に変える</p>
+      <div class="slide-card">
+        <div class="code-snippet"><span class="cmt">// 要素を取得</span><br><span class="kw">const</span> el = document.querySelector(<span class="str">"#title"</span>);<br><br><span class="cmt">// テキストを変更</span><br>el.textContent = <span class="str">"こんにちは！"</span>;<br><br><span class="cmt">// クリックイベント</span><br>el.addEventListener(<span class="str">"click"</span>, () =&gt; {<br>  alert(<span class="str">"クリックされた！"</span>);<br>});</div>
+        <p class="note">✅ DOM 操作で Web ページをインタラクティブに！これが JS の醍醐味！</p>
+      </div>
+    </div>
+
+  </div><!-- /.slide-container -->
+
+  <div class="slide-nav">
+    <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">&#8592;</button>
+    <div class="dots" id="dots"></div>
+    <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">&#8594;</button>
+  </div>
+
+  <button class="start-btn" id="startBtn" onclick="startExercise()">
+    演習を始める &#8594;
+  </button>
+</section>
+
+<!-- ══ EXERCISE SECTION ══ -->
+<section id="exercise-section" style="display:none;">
+
+  <div class="ex-header">
+    <button class="ex-back-btn" onclick="backToSlides()">&#8592; スライドに戻る</button>
+    <div class="ex-progress" id="exProgress"></div>
+    <div class="ex-phase" id="exPhase"></div>
+  </div>
+
+  <div class="ex-body">
+    <!-- Sidebar: lesson list -->
+    <aside class="ex-sidebar" id="exSidebar"></aside>
+
+    <!-- Center: learn or challenge -->
+    <main class="ex-center" id="exCenter">
+      <!-- Learn phase -->
+      <div id="learnPhase">
+        <div class="learn-slide-nav">
+          <button class="ls-arrow" id="lsPrev" onclick="changeLearnSlide(-1)">&#8592;</button>
+          <span class="ls-counter" id="lsCounter"></span>
+          <button class="ls-arrow" id="lsNext" onclick="changeLearnSlide(1)">&#8594;</button>
+        </div>
+        <div class="learn-slide-title" id="learnSlideTitle"></div>
+        <div class="learn-slide-body" id="learnSlideBody"></div>
+        <div class="learn-actions">
+          <button class="btn-challenge" onclick="startChallenge()">チャレンジへ &#8594;</button>
+        </div>
+      </div>
+
+      <!-- Challenge phase -->
+      <div id="challengePhase" style="display:none;">
+        <div class="challenge-header">
+          <div class="challenge-title" id="challengeTitle"></div>
+          <div class="challenge-desc" id="challengeDesc"></div>
+          <div class="use-concepts" id="useConcepts"></div>
+        </div>
+
+        <!-- Console mode -->
+        <div id="consoleModeArea" style="display:none;">
+          <div class="console-layout">
+            <div class="code-area-wrapper">
+              <div class="area-label">💻 コード</div>
+              <textarea id="jsEditor" class="js-editor" spellcheck="false"></textarea>
+              <div class="editor-actions">
+                <button class="btn-run" onclick="runJS()">▶ 実行</button>
+                <button class="btn-back-learn" onclick="backToLearn()">← 解説に戻る</button>
+              </div>
+            </div>
+            <div class="output-area-wrapper">
+              <div class="area-label">📤 出力</div>
+              <div class="js-output" id="jsOutput"></div>
+              <div class="expected-area">
+                <div class="area-label-sm">✅ 期待する出力</div>
+                <div class="expected-output" id="expectedOutput"></div>
+              </div>
+            </div>
+          </div>
+          <div class="req-panel" id="reqPanel"></div>
+          <div class="grade-actions">
+            <button class="btn-grade" onclick="gradeJS()">📊 採点する</button>
+            <button class="btn-answer" onclick="showAnswer()">💡 答えを見る</button>
+          </div>
+        </div>
+
+        <!-- DOM mode -->
+        <div id="domModeArea" style="display:none;">
+          <div class="dom-layout">
+            <div class="code-area-wrapper">
+              <div class="area-label">💻 コード</div>
+              <textarea id="domEditor" class="js-editor" spellcheck="false"></textarea>
+              <div class="editor-actions">
+                <button class="btn-run" onclick="runDOM()">▶ プレビュー</button>
+                <button class="btn-back-learn" onclick="backToLearn()">← 解説に戻る</button>
+              </div>
+            </div>
+            <div class="preview-wrapper">
+              <div class="area-label">🖥️ プレビュー</div>
+              <iframe id="domPreview" class="dom-preview"></iframe>
+            </div>
+          </div>
+          <div class="req-panel" id="domReqPanel"></div>
+          <div class="grade-actions">
+            <button class="btn-grade" onclick="gradeDom()">📊 採点する</button>
+            <button class="btn-answer" onclick="showAnswer()">💡 答えを見る</button>
+          </div>
+        </div>
+
+        <!-- Score result -->
+        <div id="scoreResult" style="display:none;"></div>
+      </div>
+    </main>
+
+    <!-- Hint panel -->
+    <aside class="ex-hint-panel" id="exHintPanel">
+      <div class="hint-panel-title">📖 用語辞典</div>
+      <div class="hint-terms" id="hintTerms"></div>
+      <div class="hint-section" id="hintSection" style="display:none;">
+        <div class="hint-section-title">💡 ヒント</div>
+        <div class="hint-content" id="hintContent"></div>
+      </div>
+    </aside>
+  </div>
+
+</section>
+
+<!-- Term slides overlay (shown before challenge) -->
+<div class="ts-overlay" id="tsOverlay">
+  <div class="ts-card">
+    <div class="ts-card-header">
+      <div class="ts-heading">📖 チャレンジ前に確認しよう！</div>
+      <div class="ts-counter-wrap">
+        <span class="ts-counter" id="tsCounter"></span>
+        <button class="ts-skip-btn" onclick="skipTermSlides()">スキップして始める →</button>
+      </div>
+    </div>
+    <div class="ts-progress-track"><div class="ts-progress-fill" id="tsProgressFill"></div></div>
+    <div class="ts-title" id="tsTitle"></div>
+    <div class="ts-body" id="tsBody"></div>
+    <div class="ts-footer">
+      <button class="ts-nav-btn" id="tsPrevBtn" onclick="changeTermSlide(-1)">← 前へ</button>
+      <div class="ts-dots" id="tsDots"></div>
+      <button class="ts-nav-btn ts-next-btn" id="tsNextBtn" onclick="changeTermSlide(1)">次へ →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Term modal -->
+<div class="modal-overlay" id="termModal" onclick="closeTermModal(event)">
+  <div class="modal-content">
+    <div class="modal-header">
+      <span class="modal-title" id="modalTitle"></span>
+      <button class="modal-close" onclick="closeTermModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- Answer modal -->
+<div class="modal-overlay" id="answerModal" onclick="closeAnswerModal(event)">
+  <div class="modal-content">
+    <div class="modal-header">
+      <span class="modal-title">💡 答え</span>
+      <button class="modal-close" onclick="closeAnswerModal()">✕</button>
+    </div>
+    <div class="modal-body" id="answerBody"></div>
+  </div>
+</div>
+
+<script src="js/data/lessons/lesson_00_consolelog.js"></script>
+<script src="js/data/lessons/lesson_01_variables.js"></script>
+<script src="js/data/lessons/lesson_02_types.js"></script>
+<script src="js/data/lessons/lesson_02a_arrays.js"></script>
+<script src="js/data/lessons/lesson_03_conditions.js"></script>
+<script src="js/data/lessons/lesson_04_loops.js"></script>
+<script src="js/data/lessons/lesson_05_functions.js"></script>
+<script src="js/data/lessons/lesson_06_arrays.js"></script>
+<script src="js/data/lessons/lesson_07_objects.js"></script>
+<script src="js/data/lessons/lesson_08_dom.js"></script>
+<script src="js/data/lessons/lesson_09_events.js"></script>
+<script src="js/data/lessons.js"></script>
+<script src="js/slides.js"></script>
+<script src="js/runner.js"></script>
+<script src="js/dictionary.js"></script>
+<script src="js/grader.js"></script>
+<script src="js/exercise.js"></script>
+</body>
+</html>

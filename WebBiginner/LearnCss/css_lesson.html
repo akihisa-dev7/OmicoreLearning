@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSSを学ぼう！🎨</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============================================================
+     SLIDE SECTION
+============================================================ -->
+<div id="slide-section">
+  <div class="slide-counter" id="slide-counter">1 / 10</div>
+
+  <div class="slide-wrapper">
+
+    <!-- SLIDE 1: TITLE -->
+    <div class="slide active" id="s1">
+      <div class="slide-deco" style="width:300px;height:300px;background:linear-gradient(135deg,#f093fb,#f5576c);right:-80px;top:-80px;"></div>
+      <span class="s1-emoji">🎨 ✨ 🖌️</span>
+      <h1 class="s1-title">CSSを<br>学ぼう！</h1>
+      <p class="s1-sub">Webページを美しく飾る、デザインの魔法を学ぼう！</p>
+      <button class="btn-primary" onclick="goToSlide(1)">さあ始めよう <span>→</span></button>
+    </div>
+
+    <!-- SLIDE 2: WHAT IS CSS -->
+    <div class="slide" id="s2">
+      <div class="slide-deco" style="width:260px;height:260px;background:#f5576c;right:-60px;top:-60px;"></div>
+      <h2>🤔 CSSって何だろう？</h2>
+      <p><strong>CSS</strong> は <strong>Cascading Style Sheets</strong> の略。<br>HTMLの骨格に「見た目・デザイン」を与える言語！</p>
+      <div class="acronym-list">
+        <div class="acronym-row" style="background:#fce7f3;">
+          <span class="a-letter" style="color:#be185d;">C</span>
+          <div><div class="a-word" style="color:#be185d;">Cascading</div><div class="a-desc">上から流れるように優先度が決まる仕組み</div></div>
+        </div>
+        <div class="acronym-row" style="background:#fef9c3;">
+          <span class="a-letter" style="color:#b45309;">S</span>
+          <div><div class="a-word" style="color:#b45309;">Style</div><div class="a-desc">見た目・デザインのこと</div></div>
+        </div>
+        <div class="acronym-row" style="background:#dbeafe;">
+          <span class="a-letter" style="color:#1d4ed8;">S</span>
+          <div><div class="a-word" style="color:#1d4ed8;">Sheets</div><div class="a-desc">スタイルが書かれたシート（ファイル）</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: THREE PILLARS -->
+    <div class="slide" id="s3">
+      <div class="slide-deco" style="width:250px;height:250px;background:#f093fb;right:-60px;bottom:-60px;"></div>
+      <h2>🏗️ Webを支える 3 本柱</h2>
+      <p>Webページは 3 つの技術が組み合わさっている。今日学ぶのは見た目を担う <strong style="color:#be185d;">CSS</strong>！</p>
+      <div class="three-cols">
+        <div class="pillar-card" style="background:#ede9fe;">
+          <span class="pillar-icon">🦴</span>
+          <div class="pillar-name" style="color:#7c3aed;">HTML</div>
+          <div class="pillar-desc">ページの<strong>構造・骨格</strong><br>「何があるか」を決める</div>
+        </div>
+        <div class="pillar-card" style="background:#fce7f3;border:2px solid #f9a8d4;">
+          <span class="pillar-icon">🎨</span>
+          <div class="pillar-name" style="color:#be185d;">CSS</div>
+          <div class="pillar-desc">ページの<strong>見た目・色</strong><br>「どう見えるか」を決める<br><small style="color:#f43f5e;">← 今日はこれ！</small></div>
+        </div>
+        <div class="pillar-card" style="background:#fef3c7;">
+          <span class="pillar-icon">⚡</span>
+          <div class="pillar-name" style="color:#92400e;">JavaScript</div>
+          <div class="pillar-desc">ページの<strong>動き・機能</strong><br>「どう動くか」を決める</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: CSS SYNTAX -->
+    <div class="slide" id="s4">
+      <div class="slide-deco" style="width:240px;height:240px;background:#fda085;left:-55px;bottom:-55px;"></div>
+      <h2>✍️ CSSの書き方</h2>
+      <p>CSSは <strong>セレクター</strong>（対象）と <strong>宣言ブロック</strong>（スタイル指定）のセットで書く！</p>
+      <div class="tag-viz">
+        <div class="tag-code-line">
+          <span class="t-open">p</span>
+          <span style="color:#cdd6f4;"> {</span>
+        </div>
+        <div class="tag-code-line" style="font-size:1.2rem;padding:4px 0;">
+          &nbsp;&nbsp;<span class="t-name">color</span>
+          <span style="color:#cdd6f4;">: </span>
+          <span class="t-cont">red</span>
+          <span style="color:#cdd6f4;">;</span>
+        </div>
+        <div class="tag-code-line">
+          <span style="color:#cdd6f4;">}</span>
+        </div>
+        <div class="tag-labels" style="margin-top:16px;">
+          <div class="tag-lbl"><span>↑</span>セレクター<br><small>どの要素に？</small></div>
+          <div class="tag-lbl" style="color:#fab387;"><span>↑</span>プロパティ<br><small>何を変える？</small></div>
+          <div class="tag-lbl" style="color:#a6e3a1;"><span>↑</span>値<br><small>どんな値に？</small></div>
+        </div>
+      </div>
+      <div class="tag-tips" style="margin-top:8px;">
+        <div class="tip-box" style="background:#f0fdf4;border-left:4px solid #16a34a;">
+          <strong style="color:#15803d;">✅ セミコロン（;）を忘れずに！</strong><br>
+          <small style="color:#555;">各宣言の末尾には必ず ; が必要</small>
+        </div>
+        <div class="tip-box" style="background:#fce7f3;border-left:4px solid #be185d;">
+          <strong style="color:#be185d;">💡 波カッコ {} で囲む！</strong><br>
+          <small style="color:#555;">スタイルの開始・終了を表す</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: HOW TO APPLY CSS -->
+    <div class="slide" id="s5">
+      <div class="slide-deco" style="width:230px;height:230px;background:#f5576c;right:-55px;top:-55px;"></div>
+      <h2>📎 CSSの書き場所 3 種類</h2>
+      <p>CSSをHTMLに適用する方法は 3 つある。今回は一番わかりやすい <strong>&lt;style&gt; タグ</strong> を使うよ！</p>
+      <div class="fb-compare">
+        <div class="fb-side" style="background:linear-gradient(145deg,#dcfce7,#bbf7d0);border:2px solid #86efac;flex:1.2;">
+          <div class="fb-head" style="color:#15803d;">🌟 &lt;style&gt; タグ</div>
+          <div class="fb-where" style="color:#555;">HTMLの &lt;head&gt; 内に書く</div>
+          <div class="ls-code" style="font-size:0.72rem;margin:6px 0;">
+<span style="color:#a6e3a1;">&lt;head&gt;</span>
+  <span style="color:#89b4fa;">&lt;style&gt;</span>
+    p { color: red; }
+  <span style="color:#89b4fa;">&lt;/style&gt;</span>
+<span style="color:#a6e3a1;">&lt;/head&gt;</span></div>
+          <p class="fb-desc">今回の演習ではこれを使う！✨</p>
+        </div>
+        <div class="fb-side" style="background:linear-gradient(145deg,#fef3c7,#fde68a);border:2px solid #fcd34d;flex:1;">
+          <div class="fb-head" style="color:#b45309;">📄 外部CSSファイル</div>
+          <div class="fb-where" style="color:#555;">.css ファイルで管理</div>
+          <div class="ls-code" style="font-size:0.72rem;margin:6px 0;"><span style="color:#89b4fa;">&lt;link</span> rel="stylesheet"<br>  href="style.css"<span style="color:#89b4fa;">&gt;</span></div>
+          <p class="fb-desc">実務でよく使う方法</p>
+        </div>
+        <div class="fb-side" style="background:linear-gradient(145deg,#fce7f3,#fbcfe8);border:2px solid #f9a8d4;flex:1;">
+          <div class="fb-head" style="color:#be185d;">🔤 インライン</div>
+          <div class="fb-where" style="color:#555;">HTML タグの中に直接書く</div>
+          <div class="ls-code" style="font-size:0.72rem;margin:6px 0;"><span style="color:#89b4fa;">&lt;p</span> style="color:red;"<span style="color:#89b4fa;">&gt;</span>
+  テキスト
+<span style="color:#89b4fa;">&lt;/p&gt;</span></div>
+          <p class="fb-desc">一時的な変更に使うことも</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 6: SELECTORS -->
+    <div class="slide" id="s6">
+      <div class="slide-deco" style="width:250px;height:250px;background:#f093fb;right:-60px;top:-60px;"></div>
+      <h2>🎯 セレクターの種類</h2>
+      <p>セレクターは「どの要素にスタイルを当てるか」を指定する。代表的な 3 種類を覚えよう！</p>
+      <div class="tag-grid-2" style="margin-top:16px;">
+        <div class="tag-chip-row" style="background:#ede9fe;">
+          <span class="chip" style="background:#7c3aed;color:white;font-family:monospace;">p</span>
+          <div><div class="chip-label">タグセレクター</div><div class="chip-sub">すべての &lt;p&gt; に適用</div></div>
+        </div>
+        <div class="tag-chip-row" style="background:#fce7f3;">
+          <span class="chip" style="background:#be185d;color:white;font-family:monospace;">.name</span>
+          <div><div class="chip-label">クラスセレクター</div><div class="chip-sub">class="name" に適用</div></div>
+        </div>
+        <div class="tag-chip-row" style="background:#fef3c7;">
+          <span class="chip" style="background:#b45309;color:white;font-family:monospace;">#name</span>
+          <div><div class="chip-label">IDセレクター</div><div class="chip-sub">id="name" に適用</div></div>
+        </div>
+        <div class="tag-chip-row" style="background:#dcfce7;">
+          <span class="chip" style="background:#15803d;color:white;font-family:monospace;">*</span>
+          <div><div class="chip-label">全称セレクター</div><div class="chip-sub">すべての要素に適用</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 7: COMMON PROPERTIES -->
+    <div class="slide" id="s7">
+      <div class="slide-deco" style="width:240px;height:240px;background:#fda085;right:-50px;bottom:-50px;"></div>
+      <h2>🛠️ よく使うプロパティ一覧</h2>
+      <p>演習でこれらを実際に動かしてみよう！</p>
+      <div class="tag-grid-2">
+        <div class="tag-chip-row" style="background:#fce7f3;">
+          <span class="chip" style="background:#be185d;color:white;">color</span>
+          <div><div class="chip-label">文字色</div><div class="chip-sub">テキストの色を変える</div></div>
+        </div>
+        <div class="tag-chip-row" style="background:#ede9fe;">
+          <span class="chip" style="background:#7c3aed;color:white;">font-size</span>
+          <div><div class="chip-label">文字サイズ</div><div class="chip-sub">px, rem で指定</div></div>
+        </div>
+        <div class="tag-chip-row" style="background:#fef3c7;">
+          <span class="chip" style="background:#b45309;color:white;">background</span>
+          <div><div class="chip-label">背景</div><div class="chip-sub">背景色・画像</div></div>
+        </div>
+        <div class="tag-chip-row" style="background:#dcfce7;">
+          <span class="chip" style="background:#15803d;color:white;">margin</span>
+          <div><div class="chip-label">外側余白</div><div class="chip-sub">要素の外側のスペース</div></div>
+        </div>
+        <div class="tag-chip-row" style="background:#dbeafe;">
+          <span class="chip" style="background:#1d4ed8;color:white;">padding</span>
+          <div><div class="chip-label">内側余白</div><div class="chip-sub">要素の内側のスペース</div></div>
+        </div>
+        <div class="tag-chip-row" style="background:#fee2e2;">
+          <span class="chip" style="background:#dc2626;color:white;">display</span>
+          <div><div class="chip-label">表示方法</div><div class="chip-sub">flex, block, inline...</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 8: BOX MODEL -->
+    <div class="slide" id="s8">
+      <div class="slide-deco" style="width:220px;height:220px;background:#89b4fa;left:-50px;top:-50px;"></div>
+      <h2>📦 ボックスモデル</h2>
+      <p>すべてのHTML要素は「ボックス」として扱われ、4 層の構造を持つ！</p>
+      <div style="display:flex;align-items:center;gap:24px;margin-top:16px;">
+        <div style="flex:1;display:flex;justify-content:center;">
+          <div style="background:#fde68a;padding:14px;border-radius:8px;font-size:0.78rem;text-align:center;font-weight:700;color:#92400e;">
+            <div style="background:#86efac;padding:12px;border-radius:6px;border:2px dashed #15803d;">
+              <div style="background:#93c5fd;padding:10px;border-radius:4px;border:2px dashed #1d4ed8;">
+                <div style="background:#fca5a5;padding:8px;border-radius:3px;border:2px dashed #dc2626;font-size:0.82rem;color:#7f1d1d;">content</div>
+                <div style="margin-top:2px;color:#1e3a8a;font-size:0.68rem;">padding</div>
+              </div>
+              <div style="margin-top:2px;color:#14532d;font-size:0.68rem;">border</div>
+            </div>
+            <div style="margin-top:2px;font-size:0.68rem;">margin</div>
+          </div>
+        </div>
+        <div style="flex:1;">
+          <div class="ls-list">
+            <div class="ls-list-item" style="border-left:4px solid #dc2626;"><strong style="color:#dc2626;">content</strong>：実際の内容（テキスト・画像）</div>
+            <div class="ls-list-item" style="border-left:4px solid #1d4ed8;"><strong style="color:#1d4ed8;">padding</strong>：内側の余白</div>
+            <div class="ls-list-item" style="border-left:4px solid #15803d;"><strong style="color:#15803d;">border</strong>：境界線（枠）</div>
+            <div class="ls-list-item" style="border-left:4px solid #b45309;"><strong style="color:#b45309;">margin</strong>：外側の余白</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 9: CASCADE -->
+    <div class="slide" id="s9">
+      <div class="slide-deco" style="width:220px;height:220px;background:#ff6584;right:-50px;bottom:-50px;"></div>
+      <h2>🌊 カスケードって何？</h2>
+      <p>「Cascading（カスケード）」＝ <strong>滝のように上から流れて優先度が決まる</strong> 仕組み。</p>
+      <div class="ls-list" style="margin-top:14px;">
+        <div class="ls-list-item" style="border-left:4px solid #dc2626;background:#fee2e2;">
+          <strong style="color:#dc2626;">① インラインスタイル</strong>（最優先）<br>
+          <small><code>&lt;p style="color:red;"&gt;</code> — タグに直接書いたもの</small>
+        </div>
+        <div class="ls-list-item" style="border-left:4px solid #f97316;background:#fff7ed;">
+          <strong style="color:#f97316;">② IDセレクター</strong>（#id）<br>
+          <small>特定の1要素だけを指定するので強い</small>
+        </div>
+        <div class="ls-list-item" style="border-left:4px solid #1d4ed8;background:#dbeafe;">
+          <strong style="color:#1d4ed8;">③ クラスセレクター</strong>（.class）<br>
+          <small>複数の要素をまとめて指定</small>
+        </div>
+        <div class="ls-list-item" style="border-left:4px solid #6b7280;background:#f3f4f6;">
+          <strong style="color:#6b7280;">④ タグセレクター</strong>（p, h1...）<br>
+          <small>最も汎用的で優先度が低い</small>
+        </div>
+      </div>
+      <div class="ls-note" style="margin-top:10px;">💡 同じ優先度なら、<strong>あとに書いたほうが勝つ！</strong></div>
+    </div>
+
+    <!-- SLIDE 10: LET'S GO -->
+    <div class="slide" id="s10" style="text-align:center;align-items:center;">
+      <div class="slide-deco" style="width:280px;height:280px;background:#f093fb;right:-70px;top:-70px;"></div>
+      <span class="go-emoji">🎨</span>
+      <h2 class="go-title">さあ、実際に<br>書いてみよう！</h2>
+      <p class="go-sub">読むだけでは身につかない！<br>コードを書いて、その場でブラウザに反映してみよう🚀</p>
+      <p class="go-note">書いた CSS が右側にリアルタイム表示されるよ</p>
+      <button class="btn-exercise" onclick="startExercise()">🎮 演習を始める！</button>
+    </div>
+
+  </div><!-- /.slide-wrapper -->
+
+  <!-- Navigation -->
+  <div class="slide-nav">
+    <button class="nav-btn" id="prev-btn" onclick="changeSlide(-1)" disabled>◀</button>
+    <div class="dots" id="dots"></div>
+    <button class="nav-btn" id="next-btn" onclick="changeSlide(1)">▶</button>
+  </div>
+
+</div><!-- /#slide-section -->
+
+
+<!-- ============================================================
+     EXERCISE SECTION
+============================================================ -->
+<div id="exercise-section" class="hidden">
+
+  <!-- Header: back + progress + phase indicator -->
+  <div class="ex-header">
+    <button class="btn-back" onclick="backToSlides()">← スライドへ</button>
+    <div class="ex-progress" id="ex-progress"><!-- JS が生成 --></div>
+    <div class="phase-ind">
+      <span class="pi-item active" id="pi-learn">📖 学習</span>
+      <span class="pi-sep">→</span>
+      <span class="pi-item" id="pi-ex">✏️ 演習</span>
+    </div>
+  </div>
+
+  <!-- ── LEARNING PHASE ── -->
+  <div id="learn-phase">
+    <div class="learn-body">
+      <div class="learn-card" id="learn-card"><!-- JS が生成 --></div>
+    </div>
+    <div class="learn-footer">
+      <button class="ln-nav" id="ln-prev" onclick="changeLearnSlide(-1)" disabled>◀ 前へ</button>
+      <div class="ln-dots" id="ln-dots"></div>
+      <button class="ln-nav" id="ln-next" onclick="changeLearnSlide(1)">次へ ▶</button>
+      <button class="ln-nav ln-go hidden" id="ln-go" onclick="startChallenge()">✏️ 演習に挑戦！</button>
+    </div>
+  </div>
+
+  <!-- ── CHALLENGE PHASE ── -->
+  <div id="challenge-phase" class="hidden">
+    <div class="ch-wrap">
+
+      <!-- Left: task info + editor -->
+      <div class="ch-left">
+        <div class="ch-task" id="ch-task"><!-- JS が生成 --></div>
+        <div class="editor-toolbar">
+          <span class="editor-label">📝 コードエディタ</span>
+          <div class="editor-btns">
+            <button class="btn-hint" id="btn-hint" onclick="toggleHint()">💡 ヒント</button>
+            <button class="btn-run" onclick="runCode()">▶ 実行</button>
+          </div>
+        </div>
+        <div class="hint-box hidden" id="hint-box"></div>
+        <textarea id="code-editor" spellcheck="false" placeholder="ここに CSS を書こう！（&lt;style&gt; タグの中に）"></textarea>
+        <div class="ch-footer">
+          <button class="btn-back-learn" onclick="backToLearn()">← 解説に戻る</button>
+          <button class="btn-grade" onclick="gradeCode()">📊 採点する</button>
+          <button class="btn-next-lesson" id="btn-next-lesson" onclick="nextLesson()">次のレッスンへ →</button>
+        </div>
+      </div>
+
+      <!-- Right: preview -->
+      <div class="preview-panel">
+        <div class="preview-bar">
+          <div class="win-dots">
+            <div class="win-dot" style="background:#ff5f57;"></div>
+            <div class="win-dot" style="background:#febc2e;"></div>
+            <div class="win-dot" style="background:#28c840;"></div>
+          </div>
+          <span class="preview-label">👁️ プレビュー（レンダリング結果）</span>
+          <div style="margin-left:auto;display:flex;align-items:center;gap:6px;">
+            <div class="auto-run-dot"></div>
+            <span class="auto-run-label">自動更新中</span>
+          </div>
+        </div>
+        <iframe id="preview-iframe"></iframe>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── SCORE OVERLAY ── -->
+  <div id="score-overlay" class="score-overlay hidden">
+    <div class="score-panel">
+      <div class="score-panel-title">📊 採点結果</div>
+      <div class="score-circle-wrap">
+        <svg class="score-ring" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="#2a2a4a" stroke-width="10"/>
+          <circle id="score-ring-fill" cx="60" cy="60" r="52" fill="none"
+                  stroke="#43e97b" stroke-width="10" stroke-linecap="round"
+                  stroke-dasharray="326.73" stroke-dashoffset="326.73"
+                  transform="rotate(-90 60 60)"/>
+        </svg>
+        <div class="score-num-wrap">
+          <span class="score-num" id="score-num">0</span>
+          <span class="score-unit">点</span>
+        </div>
+      </div>
+      <div class="score-message" id="score-message"></div>
+      <div class="score-checks" id="score-checks"></div>
+      <div class="score-panel-footer">
+        <button class="btn-retry" onclick="closeScorePanel()">✏️ もう一度</button>
+        <button class="btn-next-score" id="btn-next-score" onclick="nextLesson()">次のレッスンへ →</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /#exercise-section -->
+
+<script src="js/data/lessons/lesson_00_basic.js"></script>
+<script src="js/data/lessons/lesson_01_color.js"></script>
+<script src="js/data/lessons/lesson_02_boxmodel.js"></script>
+<script src="js/data/lessons/lesson_03_background.js"></script>
+<script src="js/data/lessons/lesson_04_text.js"></script>
+<script src="js/data/lessons/lesson_05_flexbox.js"></script>
+<script src="js/data/lessons/lesson_06_classid.js"></script>
+<script src="js/data/lessons/lesson_07_pseudo.js"></script>
+<script src="js/data/lessons/lesson_08_position.js"></script>
+<script src="js/data/lessons.js"></script>
+<script src="js/slides.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/grader.js"></script>
+<script src="js/exercise.js"></script>
+</body>
+</html>

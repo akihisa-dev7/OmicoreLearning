@@ -1,0 +1,2532 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>Pythonハンズオン学習サイト</title>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+    background: #f5f7fa;
+    color: #2c3e50;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    background: linear-gradient(90deg, #4a90e2, #5ba8ff);
+    color: white;
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  header h1 { font-size: 20px; font-weight: 600; }
+  .status { font-size: 14px; opacity: 0.95; }
+  .container {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+  /* ===== 左：問題リスト ===== */
+  .sidebar {
+    width: 260px;
+    background: white;
+    border-right: 1px solid #e1e8ed;
+    overflow-y: auto;
+    padding: 12px 0;
+  }
+  .chapter-header {
+    font-size: 11px;
+    color: #4a90e2;
+    padding: 14px 16px 4px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    border-top: 1px solid #f0f6ff;
+  }
+  .chapter-header:first-child { border-top: none; }
+  .problem-item {
+    padding: 9px 16px;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    font-size: 13.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.15s;
+  }
+  .problem-item:hover { background: #f0f6ff; }
+  .problem-item.active {
+    background: #e8f2ff;
+    border-left-color: #4a90e2;
+    font-weight: 600;
+    color: #2566b8;
+  }
+  .problem-item.cleared { color: #2c9c66; }
+  .problem-item.project {
+    background: #fff9f0;
+    font-weight: 600;
+  }
+  .problem-item.project:hover { background: #fff2dc; }
+  .problem-item.project.active {
+    background: #ffe9cf;
+    border-left-color: #e2974a;
+    color: #b56a1f;
+  }
+  .badge {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 50%;
+    background: #e1e8ed;
+    color: #6b7c8c;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .problem-item.cleared .badge {
+    background: #2c9c66;
+    color: white;
+  }
+  .problem-item.project .badge {
+    background: #e2974a;
+    color: white;
+  }
+  .problem-item.project.cleared .badge {
+    background: #2c9c66;
+  }
+  /* 練習問題用スタイル */
+  .problem-item.practice {
+    background: #f7fcf7;
+  }
+  .problem-item.practice:hover { background: #e6f7ec; }
+  .problem-item.practice.active {
+    background: #d1f0db;
+    border-left-color: #16a34a;
+    color: #14532d;
+  }
+  .problem-item.practice .badge {
+    width: 30px;
+    height: 22px;
+    border-radius: 11px;
+    background: #16a34a;
+    color: white;
+    font-size: 11px;
+  }
+  .problem-item.practice.cleared .badge {
+    background: #15803d;
+  }
+  /* 練習セクションの大見出し */
+  .section-divider {
+    margin: 18px 12px 6px;
+    padding: 11px 12px;
+    background: linear-gradient(90deg, #16a34a, #4ade80);
+    color: white;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 1px;
+    box-shadow: 0 2px 4px rgba(22, 163, 74, 0.2);
+  }
+  /* ===== 中央：コード ===== */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    overflow: hidden;
+  }
+  .problem-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: #2c3e50;
+  }
+  .project-badge {
+    display: inline-block;
+    background: #e2974a;
+    color: white;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  .practice-badge {
+    display: inline-block;
+    background: #16a34a;
+    color: white;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  .problem-desc {
+    color: #5a6b7a;
+    margin-bottom: 14px;
+    line-height: 1.6;
+  }
+  .code-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .editor-label {
+    font-size: 13px;
+    color: #7a8a99;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  #editor {
+    flex: 1;
+    width: 100%;
+    font-family: "Consolas", "Monaco", "Menlo", monospace;
+    font-size: 15px;
+    padding: 14px;
+    border: 2px solid #d1d9e0;
+    border-radius: 8px;
+    resize: none;
+    background: #fbfcfd;
+    line-height: 1.6;
+    color: #2c3e50;
+    outline: none;
+    min-height: 200px;
+  }
+  #editor:focus { border-color: #4a90e2; background: white; }
+  .buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  button {
+    padding: 10px 22px;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .btn-grade { background: #4a90e2; color: white; }
+  .btn-grade:hover:not(:disabled) { background: #3a7bc8; }
+  .btn-grade:disabled { background: #b0c4d8; cursor: not-allowed; }
+  .btn-run {
+    background: white;
+    color: #4a90e2;
+    border: 2px solid #4a90e2;
+  }
+  .btn-run:hover:not(:disabled) { background: #f0f6ff; }
+  .btn-answer {
+    background: white;
+    color: #e2974a;
+    border: 2px solid #e2974a;
+  }
+  .btn-answer:hover { background: #fff5e8; }
+  .btn-reset {
+    background: white;
+    color: #7a8a99;
+    border: 2px solid #d1d9e0;
+  }
+  .btn-reset:hover { background: #f5f7fa; }
+  .result {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 6px;
+    font-family: "Consolas", "Monaco", "Menlo", monospace;
+    font-size: 14px;
+    white-space: pre-wrap;
+    min-height: 40px;
+    background: #f8f9fa;
+    border: 1px solid #e1e8ed;
+    color: #2c3e50;
+    max-height: 180px;
+    overflow-y: auto;
+  }
+  .result.success {
+    background: #e6f7ee;
+    border-color: #2c9c66;
+    color: #1e6e47;
+  }
+  .result.error {
+    background: #fdebe9;
+    border-color: #e25b4a;
+    color: #b53726;
+  }
+  /* ===== 右：ヒント ===== */
+  .hint-panel {
+    width: 340px;
+    background: white;
+    border-left: 1px solid #e1e8ed;
+    overflow-y: auto;
+    padding: 20px;
+  }
+  .hint-panel h2 {
+    font-size: 16px;
+    margin-bottom: 12px;
+    color: #4a90e2;
+  }
+  .hint-section { margin-bottom: 18px; }
+  .hint-section h3 {
+    font-size: 14px;
+    color: #2c3e50;
+    margin-bottom: 6px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid #f0f6ff;
+  }
+  .hint-section p, .hint-section li {
+    font-size: 14px;
+    color: #5a6b7a;
+    line-height: 1.8;
+  }
+  .hint-section ul { margin-left: 20px; }
+  code {
+    background: #f0f6ff;
+    color: #2566b8;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "Consolas", "Monaco", monospace;
+    font-size: 13px;
+  }
+  pre {
+    background: #2c3e50;
+    color: #ecf0f1;
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin: 6px 0;
+    font-family: "Consolas", "Monaco", monospace;
+    font-size: 13px;
+    overflow-x: auto;
+    line-height: 1.5;
+  }
+  /* ===== クリッカブルな用語 ===== */
+  .term {
+    background: #fff5e8;
+    color: #b56a1f;
+    padding: 1px 8px 1px 6px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 600;
+    border-bottom: 2px dotted #e2974a;
+    transition: background 0.15s;
+    display: inline-block;
+  }
+  .term:hover { background: #ffe0b3; }
+  .term::after {
+    content: "📖";
+    font-size: 10px;
+    margin-left: 3px;
+    vertical-align: middle;
+  }
+  /* ===== 押している間だけコードを表示するボタン（練習問題用） ===== */
+  .code-reveal {
+    margin: 8px 0;
+  }
+  .reveal-btn {
+    background: #16a34a;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    font-family: inherit;
+    transition: background 0.1s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .reveal-btn:hover { background: #15803d; }
+  .reveal-btn.pressed { background: #14532d; transform: scale(0.98); }
+  .reveal-btn::before {
+    content: "👁";
+    font-size: 14px;
+  }
+  .hidden-code {
+    display: none;
+    margin-top: 8px !important;
+  }
+  .hidden-code.visible {
+    display: block;
+  }
+  /* ===== 辞書モーダル ===== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(44, 62, 80, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    padding: 20px;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-content {
+    background: white;
+    width: 100%;
+    max-width: 680px;
+    max-height: 88vh;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+  .modal-header {
+    background: linear-gradient(90deg, #e2974a, #f0b070);
+    color: white;
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-header h2 {
+    font-size: 22px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .modal-close {
+    background: rgba(255,255,255,0.25);
+    border: none;
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-close:hover { background: rgba(255,255,255,0.4); }
+  .modal-body {
+    padding: 22px 28px;
+    overflow-y: auto;
+    font-size: 15px;
+    color: #2c3e50;
+    line-height: 1.8;
+  }
+  .modal-body h3 {
+    font-size: 15px;
+    color: #b56a1f;
+    margin: 18px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid #fff5e8;
+  }
+  .modal-body h3:first-child { margin-top: 0; }
+  .modal-body p { margin-bottom: 8px; }
+  .modal-body ul { margin: 6px 0 8px 22px; }
+  .modal-body li { margin-bottom: 4px; }
+  /* ===== 図解 ===== */
+  .figure {
+    background: #fafbfc;
+    border: 1px solid #e1e8ed;
+    border-radius: 10px;
+    padding: 18px;
+    margin: 12px 0;
+    text-align: center;
+  }
+  .figure-caption {
+    font-size: 12px;
+    color: #7a8a99;
+    margin-top: 8px;
+    font-style: italic;
+  }
+  .var-box {
+    display: inline-block;
+    vertical-align: middle;
+    margin: 6px;
+    font-family: "Consolas", monospace;
+  }
+  .var-name {
+    font-size: 13px;
+    color: #4a90e2;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .var-content {
+    border: 2.5px solid #4a90e2;
+    border-radius: 8px;
+    padding: 10px 18px;
+    background: white;
+    color: #2566b8;
+    font-weight: 600;
+    min-width: 80px;
+  }
+  .arrow-h {
+    display: inline-block;
+    vertical-align: middle;
+    margin: 0 8px;
+    color: #4a90e2;
+    font-size: 20px;
+    font-weight: bold;
+  }
+  .arrow-v {
+    color: #4a90e2;
+    font-size: 20px;
+    margin: 4px 0;
+    font-weight: bold;
+  }
+  .list-fig {
+    display: inline-flex;
+    border: 2px solid #4a90e2;
+    border-radius: 8px;
+    overflow: hidden;
+    background: white;
+    font-family: "Consolas", monospace;
+  }
+  .list-cell {
+    padding: 10px 14px;
+    border-right: 1px solid #e1e8ed;
+    text-align: center;
+    color: #2566b8;
+    font-weight: 600;
+  }
+  .list-cell:last-child { border-right: none; }
+  .list-idx {
+    font-size: 11px;
+    color: #7a8a99;
+    margin-top: 4px;
+    font-weight: normal;
+  }
+  .dict-fig {
+    display: inline-block;
+    border: 2px solid #e2974a;
+    border-radius: 8px;
+    padding: 12px 16px;
+    background: white;
+    font-family: "Consolas", monospace;
+    text-align: left;
+  }
+  .dict-row { display: flex; align-items: center; padding: 4px 0; }
+  .dict-key { color: #b56a1f; font-weight: 600; min-width: 80px; }
+  .dict-arrow { color: #999; margin: 0 8px; }
+  .dict-val { color: #2566b8; font-weight: 600; }
+  .flow-box {
+    display: inline-block;
+    border: 2px solid #4a90e2;
+    border-radius: 8px;
+    padding: 10px 18px;
+    background: white;
+    color: #2566b8;
+    font-weight: 600;
+    margin: 4px;
+    font-family: "Consolas", monospace;
+  }
+  .related-terms {
+    background: #fff9f0;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-top: 16px;
+  }
+  .related-terms strong {
+    font-size: 13px;
+    color: #b56a1f;
+    display: block;
+    margin-bottom: 6px;
+  }
+  /* ===== ローディング ===== */
+  .loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(255,255,255,0.95);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    z-index: 3000;
+    gap: 14px;
+  }
+  .spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid #e1e8ed;
+    border-top-color: #4a90e2;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { color: #4a90e2; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loading">
+  <div class="spinner"></div>
+  <div class="loading-text">Pythonを準備しています... (初回のみ少し時間がかかります)</div>
+</div>
+
+<header>
+  <h1>🐍 Pythonハンズオン学習</h1>
+  <div class="status" id="status">進捗: 0 / 43</div>
+</header>
+
+<div class="container">
+  <aside class="sidebar">
+    <div id="problem-list"></div>
+  </aside>
+
+  <main class="main">
+    <div class="problem-title" id="problem-title">問題を選んでください</div>
+    <div class="problem-desc" id="problem-desc"></div>
+    <div class="code-area">
+      <div class="editor-label">📝 ここにコードを書いてください</div>
+      <textarea id="editor" spellcheck="false" placeholder="ここにPythonコードを書きます..."></textarea>
+      <div class="buttons">
+        <button class="btn-grade" id="btn-grade" disabled>採点する</button>
+        <button class="btn-run" id="btn-run" disabled>実行のみ</button>
+        <button class="btn-answer" id="btn-answer">答えを見る</button>
+        <button class="btn-reset" id="btn-reset">リセット</button>
+      </div>
+      <div class="result" id="result">ここに結果が表示されます。</div>
+    </div>
+  </main>
+
+  <aside class="hint-panel" id="hint-panel">
+    <h2>💡 ヒント</h2>
+    <p style="font-size:12px;color:#7a8a99;margin-bottom:14px;">
+      <span style="background:#fff5e8;padding:2px 6px;border-radius:4px;color:#b56a1f;">📖マーク付きの言葉</span>
+      をクリックすると詳しい説明と図が見られます。
+    </p>
+    <div id="hint-content"></div>
+  </aside>
+</div>
+
+<!-- 辞書モーダル -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="modal-title">📖 用語辞典</h2>
+      <button class="modal-close" id="modal-close">×</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// 用語辞典（クリックで開く図解付きの解説）
+// ============================================================
+const dictionary = {
+  print: {
+    title: "print関数",
+    body: `
+      <h3>printとは？</h3>
+      <p><code>print()</code> は <strong>画面に文字や数値を表示する</strong> ための命令（関数）です。Pythonで最もよく使う命令の一つで、結果を確認するときに必ず使います。</p>
+      <div class="figure">
+        <div class="flow-box">print("こんにちは")</div>
+        <div class="arrow-v">▼</div>
+        <div class="flow-box" style="background:#e8f2ff;">画面に「こんにちは」と表示</div>
+      </div>
+      <h3>書き方のルール</h3>
+      <ul>
+        <li>表示したい文字は <code>"</code> ダブルクォートで囲む</li>
+        <li>数値はそのまま書く: <code>print(123)</code></li>
+        <li>変数もそのまま書く: <code>print(name)</code></li>
+      </ul>
+      <h3>使用例</h3>
+      <pre>print("Hello")     # → Hello
+print(100)         # → 100
+print(1 + 2)       # → 3</pre>
+      <div class="related-terms">
+        <strong>関連する用語</strong>
+        <span class="term" data-term="string">文字列</span>
+        <span class="term" data-term="variable">変数</span>
+      </div>
+    `
+  },
+  variable: {
+    title: "変数",
+    body: `
+      <h3>変数とは？</h3>
+      <p>変数とは <strong>「値を入れておく箱」</strong> のようなものです。値に名前を付けておくと、後からその名前で呼び出して使えます。</p>
+      <div class="figure">
+        <div class="var-box">
+          <div class="var-name">name（箱の名前）</div>
+          <div class="var-content">"太郎"</div>
+        </div>
+        <div class="figure-caption">「name」という名前の箱に「太郎」が入っている</div>
+      </div>
+      <h3>書き方</h3>
+      <pre>変数名 = 値</pre>
+      <p><code>=</code> は「等しい」ではなく「値を入れる」という意味です。</p>
+      <h3>使用例</h3>
+      <pre>name = "太郎"
+age = 20
+print(name)   # → 太郎
+print(age)    # → 20</pre>
+      <h3>変数名のルール</h3>
+      <ul>
+        <li>半角の英字・数字・アンダースコア（_）が使える</li>
+        <li>数字から始めるのはNG（例: <code>1name</code> ✗）</li>
+        <li>わかりやすい名前を付けよう（<code>x</code> より <code>age</code> など）</li>
+      </ul>
+      <div class="related-terms">
+        <strong>関連する用語</strong>
+        <span class="term" data-term="string">文字列</span>
+        <span class="term" data-term="number">数値</span>
+      </div>
+    `
+  },
+  string: {
+    title: "文字列（string）",
+    body: `
+      <h3>文字列とは？</h3>
+      <p><code>"</code>ダブルクォート や <code>'</code>シングルクォート で囲まれた <strong>文字のかたまり</strong> のことです。</p>
+      <div class="figure">
+        <div class="flow-box">"Hello"</div>
+        <div class="flow-box">'おはよう'</div>
+        <div class="flow-box">"123"</div>
+        <div class="figure-caption">全部「文字列」。数字でも " で囲めば文字列扱い</div>
+      </div>
+      <h3>文字列の特徴</h3>
+      <ul>
+        <li><code>+</code> でつなげられる: <code>"Hello" + "World"</code> → <code>"HelloWorld"</code></li>
+        <li><code>*</code> で繰り返せる: <code>"ABC" * 3</code> → <code>"ABCABCABC"</code></li>
+        <li>そのままでは計算できない: <code>"5" + "3"</code> は <code>"53"</code> になる！</li>
+      </ul>
+      <h3>注意点</h3>
+      <p><code>"5"</code>（文字列）と <code>5</code>（数値）は別物です。計算したいときは <span class="term" data-term="cast">型変換</span> が必要です。</p>
+    `
+  },
+  number: {
+    title: "数値（int / float）",
+    body: `
+      <h3>数値とは？</h3>
+      <p>Pythonでは2種類の数値型があります。</p>
+      <ul>
+        <li><strong>int（整数）</strong>: <code>1</code>, <code>100</code>, <code>-5</code> など</li>
+        <li><strong>float（小数）</strong>: <code>1.5</code>, <code>3.14</code> など</li>
+      </ul>
+      <h3>四則演算</h3>
+      <pre>print(5 + 3)   # → 8  (足し算)
+print(5 - 3)   # → 2  (引き算)
+print(5 * 3)   # → 15 (掛け算)
+print(5 / 3)   # → 1.666... (割り算)
+print(5 // 3)  # → 1  (整数の割り算)
+print(5 % 3)   # → 2  (あまり)</pre>
+      <div class="related-terms">
+        <strong>関連する用語</strong>
+        <span class="term" data-term="modulo">剰余演算子(%)</span>
+      </div>
+    `
+  },
+  fstring: {
+    title: "f-string（エフ ストリング）",
+    body: `
+      <h3>f-stringとは？</h3>
+      <p>文字列の中に <strong>変数の値を埋め込める</strong> 便利な書き方です。先頭に <code>f</code> をつけて、変数を <code>{ }</code> で囲みます。</p>
+      <div class="figure">
+        <pre style="text-align:left;">name = "太郎"
+age = 20
+
+print(f"私は{name}、{age}歳です")</pre>
+        <div class="arrow-v">▼</div>
+        <div class="flow-box" style="background:#e8f2ff;">私は太郎、20歳です</div>
+      </div>
+      <h3>なぜ便利？</h3>
+      <p><code>+</code> を使う書き方と比べてみましょう。</p>
+      <pre># f-stringを使わない場合（面倒）
+print("私は" + name + "、" + str(age) + "歳です")
+
+# f-stringを使う場合（スッキリ！）
+print(f"私は{name}、{age}歳です")</pre>
+      <h3>ポイント</h3>
+      <ul>
+        <li>必ず先頭に <code>f</code> を付ける</li>
+        <li>変数は <code>{ }</code> で囲む</li>
+        <li>数値も <code>str()</code> 変換なしでそのまま埋め込める</li>
+      </ul>
+      <div class="related-terms">
+        <strong>関連する用語</strong>
+        <span class="term" data-term="string">文字列</span>
+        <span class="term" data-term="variable">変数</span>
+      </div>
+    `
+  },
+  cast: {
+    title: "型変換（キャスト）",
+    body: `
+      <h3>型変換とは？</h3>
+      <p>データの「型（タイプ）」を別の型に変換することです。</p>
+      <div class="figure">
+        <div class="var-box"><div class="var-content">"123"</div><div class="figure-caption">文字列</div></div>
+        <div class="arrow-h">→ int() →</div>
+        <div class="var-box"><div class="var-content" style="border-color:#e2974a;color:#b56a1f;">123</div><div class="figure-caption">数値</div></div>
+      </div>
+      <h3>主な変換関数</h3>
+      <ul>
+        <li><code>int(x)</code> → 整数に変換</li>
+        <li><code>float(x)</code> → 小数に変換</li>
+        <li><code>str(x)</code> → 文字列に変換</li>
+      </ul>
+      <h3>使用例</h3>
+      <pre>num = int("10")     # 文字列 "10" → 数値 10
+text = str(100)     # 数値 100 → 文字列 "100"
+print(num + 5)      # → 15</pre>
+    `
+  },
+  ifstmt: {
+    title: "if文（条件分岐）",
+    body: `
+      <h3>if文とは？</h3>
+      <p><strong>「もし〜なら、〜する」</strong> という条件によって処理を変える仕組みです。</p>
+      <div class="figure">
+        <div class="flow-box">score = 80</div>
+        <div class="arrow-v">▼</div>
+        <div class="flow-box" style="background:#fff5e8;color:#b56a1f;border-color:#e2974a;">score >= 60 ?</div>
+        <div style="margin:6px 0;">
+          <span style="margin:0 20px;color:#2c9c66;font-weight:600;">YES ▼</span>
+          <span style="margin:0 20px;color:#b53726;font-weight:600;">NO ▼</span>
+        </div>
+        <div>
+          <div class="flow-box" style="background:#e6f7ee;color:#1e6e47;border-color:#2c9c66;">print("合格")</div>
+          <div class="flow-box" style="background:#fdebe9;color:#b53726;border-color:#e25b4a;">何もしない</div>
+        </div>
+      </div>
+      <h3>書き方</h3>
+      <pre>if 条件:
+    実行する処理</pre>
+      <ul>
+        <li><strong>条件のあとに <code>:</code>（コロン）</strong> を必ず付ける</li>
+        <li>処理は <span class="term" data-term="indent">インデント</span>（字下げ）する</li>
+      </ul>
+      <div class="related-terms">
+        <strong>関連する用語</strong>
+        <span class="term" data-term="elsestmt">else</span>
+        <span class="term" data-term="elifstmt">elif</span>
+        <span class="term" data-term="comparison">比較演算子</span>
+        <span class="term" data-term="indent">インデント</span>
+      </div>
+    `
+  },
+  elsestmt: {
+    title: "else（エルス）",
+    body: `
+      <h3>elseとは？</h3>
+      <p>ifの条件が <strong>False（成り立たないとき）</strong> に実行される処理を指定します。</p>
+      <div class="figure">
+        <pre style="text-align:left;">age = 15
+if age >= 18:
+    print("大人")
+else:
+    print("子供")</pre>
+        <div class="arrow-v">▼</div>
+        <div class="flow-box" style="background:#e8f2ff;">子供</div>
+      </div>
+      <h3>ポイント</h3>
+      <ul>
+        <li><code>else</code> の後ろにも <code>:</code> が必要</li>
+        <li>elseに条件は書かない（「それ以外」という意味）</li>
+        <li>処理は <span class="term" data-term="indent">インデント</span></li>
+      </ul>
+      <div class="related-terms">
+        <strong>関連する用語</strong>
+        <span class="term" data-term="ifstmt">if文</span>
+        <span class="term" data-term="elifstmt">elif</span>
+      </div>
+    `
+  },
+  elifstmt: {
+    title: "elif（エルイフ）",
+    body: `
+      <h3>elifとは？</h3>
+      <p><strong>「else if」</strong> の略で、複数の条件を順番にチェックしたいときに使います。</p>
+      <div class="figure">
+        <pre style="text-align:left;">score = 75
+if score >= 90:
+    print("A")
+elif score >= 70:
+    print("B")
+elif score >= 50:
+    print("C")
+else:
+    print("D")</pre>
+        <div class="arrow-v">▼</div>
+        <div class="flow-box" style="background:#e8f2ff;">B</div>
+      </div>
+      <h3>動作の流れ</h3>
+      <ol style="margin-left:22px;">
+        <li>最初の if 条件をチェック → 違う</li>
+        <li>次の elif 条件をチェック → 当てはまる！</li>
+        <li>その処理を実行して終了</li>
+      </ol>
+      <p style="background:#fff5e8;padding:8px;border-radius:4px;">⚠️ <strong>条件は上から順に評価され、最初に当てはまったものだけが実行されます。</strong></p>
+      <div class="related-terms">
+        <strong>関連する用語</strong>
+        <span class="term" data-term="ifstmt">if文</span>
+        <span class="term" data-term="elsestmt">else</span>
+      </div>
+    `
+  },
+  comparison: {
+    title: "比較演算子",
+    body: `
+      <h3>比較演算子とは？</h3>
+      <p>2つの値を比べて、<strong>True（正しい）/ False（正しくない）</strong> を返す記号です。</p>
+      <h3>一覧</h3>
+      <ul>
+        <li><code>==</code> 等しい（イコール2つ！）</li>
+        <li><code>!=</code> 等しくない</li>
+        <li><code>&gt;</code> より大きい</li>
+        <li><code>&lt;</code> より小さい</li>
+        <li><code>&gt;=</code> 以上</li>
+        <li><code>&lt;=</code> 以下</li>
+      </ul>
+      <div class="figure">
+        <pre style="text-align:left;">print(5 > 3)    # → True
+print(5 == 5)   # → True
+print(5 != 3)   # → True
+print(5 < 3)    # → False</pre>
+      </div>
+      <p style="background:#fff5e8;padding:8px;border-radius:4px;">⚠️ <strong>「等しい」は <code>==</code></strong>（2つ）です。<code>=</code>（1つ）は変数への代入なので別物！</p>
+    `
+  },
+  indent: {
+    title: "インデント（字下げ）",
+    body: `
+      <h3>インデントとは？</h3>
+      <p>行の先頭の <strong>空白による字下げ</strong> のことです。Pythonでは <strong>インデントが文法の一部</strong> です。</p>
+      <div class="figure">
+        <pre style="text-align:left;">if score >= 60:
+    print("合格")   ← 4つ分の空白でインデント
+    print("👏")     ← これもifの中
+print("おわり")     ← インデントなし＝ifの外</pre>
+      </div>
+      <h3>ルール</h3>
+      <ul>
+        <li>半角スペース <strong>4個</strong> が標準（Tabキーでも可）</li>
+        <li>同じブロック内ではインデントを揃える</li>
+        <li>if、for、while、def の中身は必ずインデント</li>
+      </ul>
+      <h3>よくあるエラー</h3>
+      <p><code>IndentationError</code> はインデントの間違いが原因。スペースの数を確認しよう。</p>
+    `
+  },
+  forstmt: {
+    title: "for文（繰り返し）",
+    body: `
+      <h3>for文とは？</h3>
+      <p>同じ処理を <strong>何度も繰り返す</strong> 仕組みです。リストやrangeから値を1つずつ取り出して処理します。</p>
+      <div class="figure">
+        <pre style="text-align:left;">for i in [1, 2, 3]:
+    print(i)</pre>
+        <div class="arrow-v">▼ 繰り返し</div>
+        <div style="font-family:monospace;text-align:left;display:inline-block;background:#e8f2ff;padding:10px 16px;border-radius:6px;">
+          1回目: i=1 → print(1)<br>
+          2回目: i=2 → print(2)<br>
+          3回目: i=3 → print(3)
+        </div>
+      </div>
+      <h3>書き方</h3>
+      <pre>for 変数 in 繰り返したいもの:
+    処理</pre>
+      <h3>よく使うパターン</h3>
+      <pre># rangeで数を回す
+for i in range(5):
+    print(i)   # 0, 1, 2, 3, 4
+
+# リストを回す
+for fruit in ["りんご", "バナナ"]:
+    print(fruit)</pre>
+      <div class="related-terms">
+        <strong>関連する用語</strong>
+        <span class="term" data-term="range">range関数</span>
+        <span class="term" data-term="list">リスト</span>
+        <span class="term" data-term="whilestmt">while文</span>
+      </div>
+    `
+  },
+  range: {
+    title: "range関数",
+    body: `
+      <h3>rangeとは？</h3>
+      <p><strong>連続した整数を作り出す</strong> 関数です。for文と一緒によく使います。</p>
+      <h3>3種類の書き方</h3>
+      <ul>
+        <li><code>range(5)</code> → 0, 1, 2, 3, 4</li>
+        <li><code>range(1, 6)</code> → 1, 2, 3, 4, 5</li>
+        <li><code>range(0, 10, 2)</code> → 0, 2, 4, 6, 8（2ずつ増える）</li>
+      </ul>
+      <div class="figure">
+        <div style="font-family:monospace;">
+          <strong>range(1, 6)</strong>
+        </div>
+        <div class="list-fig" style="margin-top:8px;">
+          <div class="list-cell">1</div>
+          <div class="list-cell">2</div>
+          <div class="list-cell">3</div>
+          <div class="list-cell">4</div>
+          <div class="list-cell">5</div>
+        </div>
+        <div class="figure-caption">最後の数（6）は<strong>含まない</strong>のがポイント！</div>
+      </div>
+      <div class="related-terms">
+        <strong>関連する用語</strong>
+        <span class="term" data-term="forstmt">for文</span>
+      </div>
+    `
+  },
+  whilestmt: {
+    title: "while文",
+    body: `
+      <h3>while文とは？</h3>
+      <p><strong>条件が True（成り立つ）の間、ずっと繰り返す</strong> 仕組みです。</p>
+      <div class="figure">
+        <pre style="text-align:left;">n = 1
+while n <= 3:
+    print(n)
+    n = n + 1</pre>
+        <div class="arrow-v">▼</div>
+        <div style="font-family:monospace;background:#e8f2ff;padding:10px;border-radius:6px;display:inline-block;text-align:left;">
+          1<br>2<br>3
+        </div>
+      </div>
+      <h3>注意：無限ループ</h3>
+      <p style="background:#fdebe9;padding:8px;border-radius:4px;color:#b53726;">
+        ⚠️ 条件がいつまでもTrueのままだと <strong>無限ループ</strong> になります。
+        必ず <code>n = n + 1</code> のように、いつか条件がFalseになる仕組みを作ろう。
+      </p>
+      <h3>forとの使い分け</h3>
+      <ul>
+        <li><strong>for文</strong>: 回数が決まっているとき</li>
+        <li><strong>while文</strong>: 「〜になるまで」のように条件で繰り返したいとき</li>
+      </ul>
+      <div class="related-terms">
+        <strong>関連する用語</strong>
+        <span class="term" data-term="forstmt">for文</span>
+      </div>
+    `
+  },
+  list: {
+    title: "リスト（list）",
+    body: `
+      <h3>リストとは？</h3>
+      <p>複数の値を <strong>順番に並べて入れられる入れ物</strong> です。<code>[ ]</code> で囲み、要素は <code>,</code> で区切ります。</p>
+      <div class="figure">
+        <pre style="text-align:left;">fruits = ["りんご", "バナナ", "みかん"]</pre>
+        <div class="list-fig" style="margin-top:10px;">
+          <div class="list-cell">"りんご"<div class="list-idx">[0]</div></div>
+          <div class="list-cell">"バナナ"<div class="list-idx">[1]</div></div>
+          <div class="list-cell">"みかん"<div class="list-idx">[2]</div></div>
+        </div>
+        <div class="figure-caption"><span class="term" data-term="index">番号（インデックス）</span>は<strong>0から始まる</strong>のがポイント！</div>
+      </div>
+      <h3>よく使う操作</h3>
+      <pre>fruits[0]              # → "りんご"
+fruits.append("ぶどう")  # 末尾に追加
+len(fruits)            # 要素の個数
+fruits[1] = "メロン"    # 値を変更</pre>
+      <div class="related-terms">
+        <strong>関連する用語</strong>
+        <span class="term" data-term="index">インデックス</span>
+        <span class="term" data-term="append">append</span>
+        <span class="term" data-term="len">len関数</span>
+      </div>
+    `
+  },
+  index: {
+    title: "インデックス",
+    body: `
+      <h3>インデックスとは？</h3>
+      <p>リストや文字列の <strong>位置を表す番号</strong> です。<strong>0から始まる</strong>のが大きな特徴。</p>
+      <div class="figure">
+        <pre style="text-align:left;">nums = [10, 20, 30, 40, 50]</pre>
+        <div class="list-fig" style="margin-top:10px;">
+          <div class="list-cell">10<div class="list-idx">[0]</div></div>
+          <div class="list-cell">20<div class="list-idx">[1]</div></div>
+          <div class="list-cell">30<div class="list-idx">[2]</div></div>
+          <div class="list-cell">40<div class="list-idx">[3]</div></div>
+          <div class="list-cell">50<div class="list-idx">[4]</div></div>
+        </div>
+        <div class="figure-caption">「3番目の要素」と言いたい場合 → インデックスは [2]</div>
+      </div>
+      <h3>取り出し方</h3>
+      <pre>nums[0]   # → 10 （最初の要素）
+nums[2]   # → 30 （3番目の要素）
+nums[-1]  # → 50 （最後の要素）</pre>
+      <p>マイナスを使うと <strong>後ろから</strong> 数えられます。</p>
+    `
+  },
+  append: {
+    title: "append（追加）",
+    body: `
+      <h3>appendとは？</h3>
+      <p>リストの <strong>末尾に要素を1つ追加する</strong> メソッドです。</p>
+      <div class="figure">
+        <pre style="text-align:left;">items = ["A", "B"]
+items.append("C")</pre>
+        <div class="arrow-v">▼</div>
+        <div class="list-fig" style="margin-top:6px;">
+          <div class="list-cell">"A"</div>
+          <div class="list-cell">"B"</div>
+          <div class="list-cell" style="background:#fff5e8;color:#b56a1f;">"C"</div>
+        </div>
+      </div>
+      <h3>書き方</h3>
+      <pre>リスト.append(追加する値)</pre>
+      <h3>使用例</h3>
+      <pre>cart = []
+cart.append("りんご")
+cart.append("バナナ")
+print(cart)  # → ['りんご', 'バナナ']</pre>
+      <div class="related-terms">
+        <strong>関連する用語</strong>
+        <span class="term" data-term="list">リスト</span>
+      </div>
+    `
+  },
+  len: {
+    title: "len関数",
+    body: `
+      <h3>lenとは？</h3>
+      <p>リストや文字列の <strong>長さ（要素数・文字数）</strong> を返す関数です。</p>
+      <div class="figure">
+        <pre style="text-align:left;">data = [1, 2, 3, 4, 5]
+print(len(data))</pre>
+        <div class="arrow-v">▼</div>
+        <div class="flow-box" style="background:#e8f2ff;">5</div>
+      </div>
+      <h3>こんなときに使う</h3>
+      <pre>print(len("Hello"))         # → 5 （文字数）
+print(len([10, 20, 30]))    # → 3 （要素数）
+print(len({"a": 1, "b": 2})) # → 2 （辞書の項目数）</pre>
+    `
+  },
+  dict: {
+    title: "辞書（dict）",
+    body: `
+      <h3>辞書とは？</h3>
+      <p><strong>「キー」と「値」のペア</strong> でデータを管理する型です。<code>{ }</code> で囲み、<code>キー: 値</code> の形で書きます。</p>
+      <div class="figure">
+        <pre style="text-align:left;">user = {"name": "太郎", "age": 25}</pre>
+        <div class="arrow-v">▼</div>
+        <div class="dict-fig">
+          <div class="dict-row"><span class="dict-key">"name"</span><span class="dict-arrow">→</span><span class="dict-val">"太郎"</span></div>
+          <div class="dict-row"><span class="dict-key">"age"</span><span class="dict-arrow">→</span><span class="dict-val">25</span></div>
+        </div>
+      </div>
+      <h3>値の取り出し方</h3>
+      <pre>user["name"]   # → "太郎"
+user["age"]    # → 25</pre>
+      <h3>リストとの違い</h3>
+      <ul>
+        <li><strong>リスト</strong>: 番号（0, 1, 2...）でアクセス</li>
+        <li><strong>辞書</strong>: 名前（キー）でアクセス</li>
+      </ul>
+      <div class="related-terms">
+        <strong>関連する用語</strong>
+        <span class="term" data-term="list">リスト</span>
+      </div>
+    `
+  },
+  function: {
+    title: "関数（function）",
+    body: `
+      <h3>関数とは？</h3>
+      <p>処理のまとまりに <strong>名前を付けて、何度でも呼び出せる</strong> ようにしたものです。同じ処理を毎回書かなくて済みます。</p>
+      <div class="figure">
+        <div class="flow-box" style="background:#e8f2ff;">入力（<span class="term" data-term="argument">引数</span>）</div>
+        <div class="arrow-v">▼</div>
+        <div class="flow-box" style="padding:14px 24px;">関数（処理のかたまり）</div>
+        <div class="arrow-v">▼</div>
+        <div class="flow-box" style="background:#fff5e8;color:#b56a1f;border-color:#e2974a;">出力（<span class="term" data-term="returnval">戻り値</span>）</div>
+      </div>
+      <h3>定義と呼び出し</h3>
+      <pre>def greet(name):              # 関数を定義
+    print(f"こんにちは、{name}さん")
+
+greet("太郎")                  # 関数を呼び出し
+# → こんにちは、太郎さん</pre>
+      <h3>ポイント</h3>
+      <ul>
+        <li><code>def</code> で関数を <strong>定義</strong> する</li>
+        <li>関数名の後ろに <code>( )</code> と <code>:</code></li>
+        <li>処理は <span class="term" data-term="indent">インデント</span></li>
+        <li>呼び出すときは <code>関数名()</code></li>
+      </ul>
+      <div class="related-terms">
+        <strong>関連する用語</strong>
+        <span class="term" data-term="argument">引数</span>
+        <span class="term" data-term="returnval">戻り値</span>
+      </div>
+    `
+  },
+  argument: {
+    title: "引数（ひきすう）",
+    body: `
+      <h3>引数とは？</h3>
+      <p>関数に <strong>渡す値</strong> のことです。関数の <code>( )</code> の中に書きます。</p>
+      <div class="figure">
+        <pre style="text-align:left;">def add(a, b):       ← a, b が引数
+    print(a + b)
+
+add(3, 5)            ← 3 と 5 を渡す</pre>
+        <div class="arrow-v">▼</div>
+        <div class="flow-box" style="background:#e8f2ff;">8</div>
+      </div>
+      <h3>引数は複数でも0個でもOK</h3>
+      <pre>def hello():            # 引数なし
+    print("Hello")
+
+def greet(name):        # 引数1つ
+    print(f"Hi, {name}")
+
+def add(a, b, c):       # 引数3つ
+    print(a + b + c)</pre>
+      <div class="related-terms">
+        <strong>関連する用語</strong>
+        <span class="term" data-term="function">関数</span>
+        <span class="term" data-term="returnval">戻り値</span>
+      </div>
+    `
+  },
+  returnval: {
+    title: "戻り値（return）",
+    body: `
+      <h3>戻り値とは？</h3>
+      <p>関数が処理した結果として <strong>外に返す値</strong> です。<code>return</code> で指定します。</p>
+      <div class="figure">
+        <pre style="text-align:left;">def add(a, b):
+    return a + b      ← 結果を返す
+
+result = add(3, 5)    ← 戻り値を受け取る
+print(result)         # → 8</pre>
+      </div>
+      <h3>printとの違い</h3>
+      <ul>
+        <li><strong>print</strong>: 画面に表示するだけ。値を受け取れない</li>
+        <li><strong>return</strong>: 値を返すので、変数に入れて使い回せる</li>
+      </ul>
+      <pre>def double(x):
+    return x * 2
+
+a = double(5)        # a に 10 が入る
+b = double(a) + 3    # b に 23 が入る
+print(b)</pre>
+      <div class="related-terms">
+        <strong>関連する用語</strong>
+        <span class="term" data-term="function">関数</span>
+        <span class="term" data-term="argument">引数</span>
+      </div>
+    `
+  },
+  modulo: {
+    title: "剰余演算子（%）",
+    body: `
+      <h3>剰余演算子とは？</h3>
+      <p><code>%</code> は割り算の <strong>「あまり」</strong> を返す演算子です。</p>
+      <div class="figure">
+        <pre style="text-align:left;">print(10 % 3)   # → 1（10÷3 のあまり）
+print(15 % 5)   # → 0（割り切れる）
+print(7 % 2)    # → 1（奇数）</pre>
+      </div>
+      <h3>よく使う場面：倍数判定</h3>
+      <pre>n = 15
+if n % 3 == 0:
+    print("3の倍数です")</pre>
+      <p><strong>あまりが0 = 割り切れる = 倍数</strong> という判定によく使われます。</p>
+    `
+  },
+  comment: {
+    title: "コメント（#）",
+    body: `
+      <h3>コメントとは？</h3>
+      <p><code>#</code> から行末までは <strong>プログラムとして実行されない</strong> メモです。コードの説明を書くのに使います。</p>
+      <div class="figure">
+        <pre style="text-align:left;"># これはコメント。実行されない
+print("Hello")  # 行の途中からもOK
+# print("これも実行されない")</pre>
+      </div>
+      <h3>使いどころ</h3>
+      <ul>
+        <li>何をしているコードか説明する</li>
+        <li>一時的にコードを実行させたくないとき</li>
+        <li>未来の自分や他人のために残すメモ</li>
+      </ul>
+    `
+  }
+};
+
+// ============================================================
+// 問題データ（章ごと + ミニプロジェクト）
+// ============================================================
+const problems = [
+  // ===== 第1章: 出力 =====
+  {
+    chapter: 1, chapterName: "第1章 画面に表示する",
+    title: "1. はじめてのprint",
+    desc: "Pythonで「Hello, World!」と画面に表示してみましょう。",
+    starter: "",
+    expected: "Hello, World!\n",
+    answer: 'print("Hello, World!")',
+    hint: `
+      <div class="hint-section">
+        <h3>printとは？</h3>
+        <p><span class="term" data-term="print">print関数</span>は画面に文字を表示するための命令です。</p>
+      </div>
+      <div class="hint-section">
+        <h3>書き方</h3>
+        <pre>print("表示したい文字")</pre>
+        <p>表示したい<span class="term" data-term="string">文字列</span>は <code>"</code> で囲みます。</p>
+      </div>
+      <div class="hint-section">
+        <h3>ヒント</h3>
+        <ul>
+          <li><code>"Hello, World!"</code> をprintで囲もう</li>
+          <li>大文字・小文字、記号も正確に</li>
+        </ul>
+      </div>
+    `
+  },
+  {
+    chapter: 1, chapterName: "第1章 画面に表示する",
+    title: "2. 複数行の表示",
+    desc: "1行目に「おはよう」、2行目に「こんにちは」と表示してください。",
+    starter: "",
+    expected: "おはよう\nこんにちは\n",
+    answer: 'print("おはよう")\nprint("こんにちは")',
+    hint: `
+      <div class="hint-section">
+        <h3>複数行の出力</h3>
+        <p><span class="term" data-term="print">print関数</span> を2回書くと、2行に分かれて表示されます。</p>
+        <pre>print("1行目")
+print("2行目")</pre>
+      </div>
+      <div class="hint-section">
+        <h3>ヒント</h3>
+        <ul>
+          <li>printを2回使ってみよう</li>
+          <li>日本語もそのまま使えます</li>
+        </ul>
+      </div>
+    `
+  },
+  // ===== 第2章: 変数と計算 =====
+  {
+    chapter: 2, chapterName: "第2章 変数と計算",
+    title: "3. 変数を使う",
+    desc: "変数 <code>name</code> に「太郎」という文字列を入れて、それをprintで表示してください。",
+    starter: "",
+    expected: "太郎\n",
+    answer: 'name = "太郎"\nprint(name)',
+    hint: `
+      <div class="hint-section">
+        <h3>変数とは？</h3>
+        <p><span class="term" data-term="variable">変数</span>は「値を入れる箱」のようなものです。</p>
+        <pre>変数名 = 値</pre>
+      </div>
+      <div class="hint-section">
+        <h3>使い方</h3>
+        <pre>name = "太郎"
+print(name)</pre>
+        <p>変数を表示するときは、<code>"</code> で囲まないことに注意！</p>
+      </div>
+    `
+  },
+  {
+    chapter: 2, chapterName: "第2章 変数と計算",
+    title: "4. 数値の足し算",
+    desc: "<code>5 + 3</code> の計算結果を表示してください。",
+    starter: "",
+    expected: "8\n",
+    answer: 'print(5 + 3)',
+    hint: `
+      <div class="hint-section">
+        <h3>数値の計算</h3>
+        <p><span class="term" data-term="number">数値</span>は <code>"</code> で囲まずに書きます。</p>
+        <pre>print(5 + 3)</pre>
+      </div>
+      <div class="hint-section">
+        <h3>四則演算</h3>
+        <ul>
+          <li>足し算: <code>+</code></li>
+          <li>引き算: <code>-</code></li>
+          <li>掛け算: <code>*</code></li>
+          <li>割り算: <code>/</code></li>
+        </ul>
+      </div>
+    `
+  },
+  {
+    chapter: 2, chapterName: "第2章 変数と計算",
+    title: "5. 掛け算と変数",
+    desc: "変数 <code>a</code> に 6、変数 <code>b</code> に 7 を入れて、その掛け算の結果を表示してください。",
+    starter: "",
+    expected: "42\n",
+    answer: 'a = 6\nb = 7\nprint(a * b)',
+    hint: `
+      <div class="hint-section">
+        <h3>変数を計算に使う</h3>
+        <p><span class="term" data-term="variable">変数</span>同士も計算できます。</p>
+        <pre>a = 6
+b = 7
+print(a * b)</pre>
+      </div>
+      <div class="hint-section">
+        <h3>ヒント</h3>
+        <ul>
+          <li>掛け算は <code>*</code>（アスタリスク）</li>
+          <li>変数に値を入れてから計算</li>
+        </ul>
+      </div>
+    `
+  },
+  {
+    chapter: 2, chapterName: "第2章 変数と計算",
+    title: "6. 文字列の連結",
+    desc: "「Hello」と「Python」を <code>+</code> でつなげて「HelloPython」と表示してください。",
+    starter: "",
+    expected: "HelloPython\n",
+    answer: 'print("Hello" + "Python")',
+    hint: `
+      <div class="hint-section">
+        <h3>文字列の連結</h3>
+        <p><span class="term" data-term="string">文字列</span>同士は <code>+</code> でつなげられます。</p>
+        <pre>print("ABC" + "DEF")
+# 結果: ABCDEF</pre>
+      </div>
+      <div class="hint-section">
+        <h3>ヒント</h3>
+        <ul>
+          <li>間にスペースは入れないように</li>
+          <li>両方の文字列を <code>"</code> で囲む</li>
+        </ul>
+      </div>
+    `
+  },
+  {
+    chapter: 2, chapterName: "第2章 変数と計算",
+    title: "7. f-string（変数を埋め込む）",
+    desc: "変数 <code>name</code> に「花子」を入れて、「こんにちは、花子さん」と表示してください。",
+    starter: "",
+    expected: "こんにちは、花子さん\n",
+    answer: 'name = "花子"\nprint(f"こんにちは、{name}さん")',
+    hint: `
+      <div class="hint-section">
+        <h3>f-string</h3>
+        <p><span class="term" data-term="fstring">f-string</span>は文字列の中に<span class="term" data-term="variable">変数</span>を埋め込む書き方です。</p>
+        <pre>name = "太郎"
+print(f"こんにちは、{name}さん")</pre>
+        <p>文字列の前に <code>f</code> を付けて、変数を <code>{ }</code> で囲みます。</p>
+      </div>
+    `
+  },
+  {
+    chapter: 2, chapterName: "第2章 変数と計算",
+    title: "8. 数値を文字列に埋め込む",
+    desc: "年齢を表す変数 <code>age</code> に 20 を入れて、「私は20歳です」と表示してください。f-stringを使うとよいでしょう。",
+    starter: "",
+    expected: "私は20歳です\n",
+    answer: 'age = 20\nprint(f"私は{age}歳です")',
+    hint: `
+      <div class="hint-section">
+        <h3>数値の埋め込み</h3>
+        <p><span class="term" data-term="fstring">f-string</span>なら<span class="term" data-term="number">数値</span>もそのまま埋め込めます。</p>
+        <pre>age = 20
+print(f"私は{age}歳です")</pre>
+      </div>
+      <div class="hint-section">
+        <h3>補足</h3>
+        <p>もし <code>+</code> で繋ぐ場合は、<span class="term" data-term="cast">型変換</span>で <code>str(age)</code> が必要です。</p>
+      </div>
+    `
+  },
+  // ===== 第3章: 条件分岐 =====
+  {
+    chapter: 3, chapterName: "第3章 条件分岐",
+    title: "9. if文",
+    desc: "変数 <code>score</code> に 80 を入れて、scoreが60以上なら「合格」と表示してください。",
+    starter: "",
+    expected: "合格\n",
+    answer: 'score = 80\nif score >= 60:\n    print("合格")',
+    hint: `
+      <div class="hint-section">
+        <h3>if文</h3>
+        <p><span class="term" data-term="ifstmt">if文</span>で条件によって処理を変えます。</p>
+        <pre>if 条件:
+    実行する処理</pre>
+        <p>条件のあとに <code>:</code> を忘れずに！処理は<span class="term" data-term="indent">インデント</span>します。</p>
+      </div>
+      <div class="hint-section">
+        <h3>比較</h3>
+        <p>「以上」は<span class="term" data-term="comparison">比較演算子</span> <code>&gt;=</code> を使います。</p>
+      </div>
+    `
+  },
+  {
+    chapter: 3, chapterName: "第3章 条件分岐",
+    title: "10. if-else文",
+    desc: "変数 <code>age</code> に 15 を入れて、18以上なら「大人」、それ以外なら「子供」と表示してください。",
+    starter: "",
+    expected: "子供\n",
+    answer: 'age = 15\nif age >= 18:\n    print("大人")\nelse:\n    print("子供")',
+    hint: `
+      <div class="hint-section">
+        <h3>if-else文</h3>
+        <p><span class="term" data-term="elsestmt">else</span>は「それ以外のとき」の処理です。</p>
+        <pre>if 条件:
+    Trueのときの処理
+else:
+    Falseのときの処理</pre>
+      </div>
+      <div class="hint-section">
+        <h3>ヒント</h3>
+        <ul>
+          <li><code>else:</code> にもコロンが必要</li>
+          <li>elseの中身も<span class="term" data-term="indent">インデント</span></li>
+        </ul>
+      </div>
+    `
+  },
+  {
+    chapter: 3, chapterName: "第3章 条件分岐",
+    title: "11. if-elif-else文",
+    desc: "変数 <code>score</code> に 75 を入れて、90以上なら「A」、70以上なら「B」、それ以外なら「C」と表示してください。",
+    starter: "",
+    expected: "B\n",
+    answer: 'score = 75\nif score >= 90:\n    print("A")\nelif score >= 70:\n    print("B")\nelse:\n    print("C")',
+    hint: `
+      <div class="hint-section">
+        <h3>elifで複数条件</h3>
+        <p><span class="term" data-term="elifstmt">elif</span>は「else if」の略です。</p>
+        <pre>if 条件1:
+    処理1
+elif 条件2:
+    処理2
+else:
+    どれでもないとき</pre>
+      </div>
+    `
+  },
+  // ===== 第4章: 繰り返し =====
+  {
+    chapter: 4, chapterName: "第4章 繰り返し",
+    title: "12. for文（range）",
+    desc: "1から5までの数を1行ずつ表示してください。",
+    starter: "",
+    expected: "1\n2\n3\n4\n5\n",
+    answer: 'for i in range(1, 6):\n    print(i)',
+    hint: `
+      <div class="hint-section">
+        <h3>for文とrange</h3>
+        <p><span class="term" data-term="forstmt">for文</span>と<span class="term" data-term="range">range関数</span>を組み合わせます。</p>
+        <pre>for i in range(1, 6):
+    print(i)</pre>
+        <p><code>range(1, 6)</code> は <strong>1から5まで</strong>（6は含まない）の数を作ります。</p>
+      </div>
+    `
+  },
+  {
+    chapter: 4, chapterName: "第4章 繰り返し",
+    title: "13. for文（リスト走査）",
+    desc: "リスト <code>fruits = [\"りんご\", \"バナナ\", \"みかん\"]</code> の各要素を1行ずつ表示してください。",
+    starter: 'fruits = ["りんご", "バナナ", "みかん"]\n',
+    expected: "りんご\nバナナ\nみかん\n",
+    answer: 'fruits = ["りんご", "バナナ", "みかん"]\nfor fruit in fruits:\n    print(fruit)',
+    hint: `
+      <div class="hint-section">
+        <h3>リストをforで回す</h3>
+        <p><span class="term" data-term="list">リスト</span>を<span class="term" data-term="forstmt">for文</span>で回せます。</p>
+        <pre>for 変数 in リスト:
+    print(変数)</pre>
+        <p>リストの要素が1つずつ変数に入ります。</p>
+      </div>
+    `
+  },
+  {
+    chapter: 4, chapterName: "第4章 繰り返し",
+    title: "14. while文",
+    desc: "変数 <code>n</code> を 1 から始めて、3以下の間 <code>n</code> を表示しながら1ずつ増やしてください。",
+    starter: "",
+    expected: "1\n2\n3\n",
+    answer: 'n = 1\nwhile n <= 3:\n    print(n)\n    n = n + 1',
+    hint: `
+      <div class="hint-section">
+        <h3>while文</h3>
+        <p><span class="term" data-term="whilestmt">while文</span>は条件がTrueの間ずっと繰り返します。</p>
+        <pre>while 条件:
+    処理</pre>
+      </div>
+      <div class="hint-section">
+        <h3>注意</h3>
+        <ul>
+          <li>条件を変えないと無限ループに！</li>
+          <li><code>n = n + 1</code> で増やす</li>
+        </ul>
+      </div>
+    `
+  },
+  // ===== ミニプロジェクト1 =====
+  {
+    chapter: 4, chapterName: "第4章 繰り返し",
+    type: "project",
+    title: "🏆 ミニプロジェクト1: 九九の表",
+    desc: "これまで学んだ for文 を使って <strong>九九の表（1の段〜9の段）</strong> を表示してください。各行は <code>○ x ○ = ○</code> の形式（例: <code>3 x 4 = 12</code>）にします。",
+    starter: "",
+    expected: (() => { let s = ''; for (let i=1;i<=9;i++) for (let j=1;j<=9;j++) s += `${i} x ${j} = ${i*j}\n`; return s; })(),
+    answer: 'for i in range(1, 10):\n    for j in range(1, 10):\n        print(f"{i} x {j} = {i*j}")',
+    hint: `
+      <div class="hint-section">
+        <h3>ヒント：for文の二重ループ</h3>
+        <p><span class="term" data-term="forstmt">for文</span>の中にさらに for文 を入れると、組み合わせ全部を網羅できます。</p>
+        <pre>for i in range(1, 10):
+    for j in range(1, 10):
+        # ここに処理</pre>
+      </div>
+      <div class="hint-section">
+        <h3>表示の作り方</h3>
+        <p><span class="term" data-term="fstring">f-string</span>で式を埋め込めます。</p>
+        <pre>print(f"{i} x {j} = {i*j}")</pre>
+      </div>
+      <div class="hint-section">
+        <h3>出力例（最初の数行）</h3>
+        <pre>1 x 1 = 1
+1 x 2 = 2
+...
+1 x 9 = 9
+2 x 1 = 2
+...
+9 x 9 = 81</pre>
+      </div>
+      <div class="hint-section">
+        <h3>使う知識</h3>
+        <ul>
+          <li><span class="term" data-term="forstmt">for文</span></li>
+          <li><span class="term" data-term="range">range関数</span></li>
+          <li><span class="term" data-term="fstring">f-string</span></li>
+        </ul>
+      </div>
+    `
+  },
+  // ===== 第5章: データ構造 =====
+  {
+    chapter: 5, chapterName: "第5章 データ構造",
+    title: "15. リストの要素アクセス",
+    desc: "リスト <code>nums = [10, 20, 30, 40, 50]</code> の3番目の要素（30）を表示してください。",
+    starter: "nums = [10, 20, 30, 40, 50]\n",
+    expected: "30\n",
+    answer: 'nums = [10, 20, 30, 40, 50]\nprint(nums[2])',
+    hint: `
+      <div class="hint-section">
+        <h3>リストのインデックス</h3>
+        <p><span class="term" data-term="list">リスト</span>の<span class="term" data-term="index">インデックス</span>は<strong>0から</strong>始まります。</p>
+        <pre>nums = [10, 20, 30, 40, 50]
+#        0   1   2   3   4 ←番号</pre>
+      </div>
+      <div class="hint-section">
+        <h3>ヒント</h3>
+        <p>3番目の要素は番号 <code>2</code> です（0から数えるため）。</p>
+      </div>
+    `
+  },
+  {
+    chapter: 5, chapterName: "第5章 データ構造",
+    title: "16. リストに要素を追加",
+    desc: "空のリスト <code>items = []</code> に「apple」「banana」を順番に追加して、リスト全体を表示してください。",
+    starter: "items = []\n",
+    expected: "['apple', 'banana']\n",
+    answer: 'items = []\nitems.append("apple")\nitems.append("banana")\nprint(items)',
+    hint: `
+      <div class="hint-section">
+        <h3>appendで追加</h3>
+        <p><span class="term" data-term="append">append</span>は<span class="term" data-term="list">リスト</span>の末尾に要素を追加します。</p>
+        <pre>items = []
+items.append("apple")
+items.append("banana")
+print(items)</pre>
+      </div>
+    `
+  },
+  {
+    chapter: 5, chapterName: "第5章 データ構造",
+    title: "17. リストの長さ",
+    desc: "リスト <code>data = [1, 2, 3, 4, 5, 6, 7]</code> の要素の個数を表示してください。",
+    starter: "data = [1, 2, 3, 4, 5, 6, 7]\n",
+    expected: "7\n",
+    answer: 'data = [1, 2, 3, 4, 5, 6, 7]\nprint(len(data))',
+    hint: `
+      <div class="hint-section">
+        <h3>len関数</h3>
+        <p><span class="term" data-term="len">len関数</span>は<span class="term" data-term="list">リスト</span>の要素数を返します。</p>
+        <pre>print(len(data))  # 7</pre>
+      </div>
+    `
+  },
+  {
+    chapter: 5, chapterName: "第5章 データ構造",
+    title: "18. 辞書から値を取得",
+    desc: "辞書 <code>user = {\"name\": \"太郎\", \"age\": 25}</code> から、<code>name</code> の値（太郎）を表示してください。",
+    starter: 'user = {"name": "太郎", "age": 25}\n',
+    expected: "太郎\n",
+    answer: 'user = {"name": "太郎", "age": 25}\nprint(user["name"])',
+    hint: `
+      <div class="hint-section">
+        <h3>辞書とは？</h3>
+        <p><span class="term" data-term="dict">辞書</span>は「キー」と「値」のペアでデータを管理します。</p>
+        <pre>print(user["name"])  # 太郎</pre>
+      </div>
+      <div class="hint-section">
+        <h3>ヒント</h3>
+        <p>辞書から値を取り出すときは <code>辞書名[キー]</code> と書きます。</p>
+      </div>
+    `
+  },
+  // ===== ミニプロジェクト2 =====
+  {
+    chapter: 5, chapterName: "第5章 データ構造",
+    type: "project",
+    title: "🏆 ミニプロジェクト2: 買い物リスト管理",
+    desc: `次の商品リストから、<strong>各商品の「名前: 価格円」を1行ずつ表示</strong>し、最後に<strong>「合計: 〇〇円」</strong>を表示してください。<pre>items = [
+    {"name": "りんご", "price": 100},
+    {"name": "バナナ", "price": 80},
+    {"name": "牛乳", "price": 200}
+]</pre>`,
+    starter: 'items = [\n    {"name": "りんご", "price": 100},\n    {"name": "バナナ", "price": 80},\n    {"name": "牛乳", "price": 200}\n]\n',
+    expected: "りんご: 100円\nバナナ: 80円\n牛乳: 200円\n合計: 380円\n",
+    answer: 'items = [\n    {"name": "りんご", "price": 100},\n    {"name": "バナナ", "price": 80},\n    {"name": "牛乳", "price": 200}\n]\ntotal = 0\nfor item in items:\n    print(f"{item[\'name\']}: {item[\'price\']}円")\n    total += item["price"]\nprint(f"合計: {total}円")',
+    hint: `
+      <div class="hint-section">
+        <h3>使う知識</h3>
+        <ul>
+          <li><span class="term" data-term="list">リスト</span>（の中に辞書）</li>
+          <li><span class="term" data-term="dict">辞書</span>からの値取得</li>
+          <li><span class="term" data-term="forstmt">for文</span>で全要素を処理</li>
+          <li><span class="term" data-term="variable">変数</span>で合計を管理</li>
+          <li><span class="term" data-term="fstring">f-string</span>で表示</li>
+        </ul>
+      </div>
+      <div class="hint-section">
+        <h3>合計を計算するパターン</h3>
+        <pre>total = 0
+for item in items:
+    total = total + item["price"]</pre>
+        <p><code>total += item["price"]</code> も同じ意味（少し短い書き方）。</p>
+      </div>
+      <div class="hint-section">
+        <h3>表示のしかた</h3>
+        <pre>print(f"{item['name']}: {item['price']}円")</pre>
+        <p>f-stringの中の引用符はうまく使い分けよう。外側が " なら内側は ' を使うとラク。</p>
+      </div>
+      <div class="hint-section">
+        <h3>期待される出力</h3>
+        <pre>りんご: 100円
+バナナ: 80円
+牛乳: 200円
+合計: 380円</pre>
+      </div>
+    `
+  },
+  // ===== 第6章: 関数と総合 =====
+  {
+    chapter: 6, chapterName: "第6章 関数と総合",
+    title: "19. 関数を作る",
+    desc: "引数 <code>name</code> を受け取って「こんにちは、〇〇さん」と表示する関数 <code>greet</code> を作り、「太郎」を渡して呼び出してください。",
+    starter: "",
+    expected: "こんにちは、太郎さん\n",
+    answer: 'def greet(name):\n    print(f"こんにちは、{name}さん")\n\ngreet("太郎")',
+    hint: `
+      <div class="hint-section">
+        <h3>関数の定義</h3>
+        <p><span class="term" data-term="function">関数</span>は <code>def</code> で作ります。</p>
+        <pre>def 関数名(引数):
+    処理</pre>
+        <p><span class="term" data-term="argument">引数</span>は関数の <code>( )</code> の中に書きます。</p>
+      </div>
+      <div class="hint-section">
+        <h3>呼び出し</h3>
+        <pre>def greet(name):
+    print(f"こんにちは、{name}さん")
+
+greet("太郎")</pre>
+      </div>
+    `
+  },
+  {
+    chapter: 6, chapterName: "第6章 関数と総合",
+    title: "20. 総合問題：FizzBuzz",
+    desc: "1から15までの数について、3の倍数なら「Fizz」、5の倍数なら「Buzz」、両方の倍数（15の倍数）なら「FizzBuzz」、それ以外は数字を表示してください。",
+    starter: "",
+    expected: "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz\n",
+    answer: 'for i in range(1, 16):\n    if i % 15 == 0:\n        print("FizzBuzz")\n    elif i % 3 == 0:\n        print("Fizz")\n    elif i % 5 == 0:\n        print("Buzz")\n    else:\n        print(i)',
+    hint: `
+      <div class="hint-section">
+        <h3>FizzBuzz問題</h3>
+        <p>プログラミング学習の定番問題！これまでの総合演習です。</p>
+      </div>
+      <div class="hint-section">
+        <h3>剰余</h3>
+        <p><span class="term" data-term="modulo">剰余演算子(%)</span>で倍数判定ができます。</p>
+        <pre>9 % 3   # → 0 (3の倍数)
+10 % 3  # → 1</pre>
+      </div>
+      <div class="hint-section">
+        <h3>ヒント</h3>
+        <ul>
+          <li><span class="term" data-term="forstmt">for文</span>で1〜15を回す</li>
+          <li><strong>15の倍数の判定を最初</strong>にすること！</li>
+          <li>順番: 15の倍数 → 3の倍数 → 5の倍数 → それ以外</li>
+        </ul>
+      </div>
+    `
+  },
+  // ===== ミニプロジェクト3 =====
+  {
+    chapter: 6, chapterName: "第6章 関数と総合",
+    type: "project",
+    title: "🏆 ミニプロジェクト3: 成績判定プログラム",
+    desc: `点数を受け取って成績（A/B/C/D）を <strong>返す関数 <code>grade(score)</code></strong> を作ってください。判定基準: <strong>90以上=A、70以上=B、50以上=C、それ未満=D</strong>。<br>その関数を使って、<code>[95, 80, 60, 30]</code> の各点数を「○○点: ○」の形で1行ずつ表示してください。`,
+    starter: "",
+    expected: "95点: A\n80点: B\n60点: C\n30点: D\n",
+    answer: 'def grade(score):\n    if score >= 90:\n        return "A"\n    elif score >= 70:\n        return "B"\n    elif score >= 50:\n        return "C"\n    else:\n        return "D"\n\nscores = [95, 80, 60, 30]\nfor s in scores:\n    print(f"{s}点: {grade(s)}")',
+    hint: `
+      <div class="hint-section">
+        <h3>使う知識</h3>
+        <ul>
+          <li><span class="term" data-term="function">関数</span>の定義</li>
+          <li><span class="term" data-term="argument">引数</span>と<span class="term" data-term="returnval">戻り値</span></li>
+          <li><span class="term" data-term="ifstmt">if</span> / <span class="term" data-term="elifstmt">elif</span> / <span class="term" data-term="elsestmt">else</span></li>
+          <li><span class="term" data-term="forstmt">for文</span>と<span class="term" data-term="list">リスト</span></li>
+          <li><span class="term" data-term="fstring">f-string</span></li>
+        </ul>
+      </div>
+      <div class="hint-section">
+        <h3>関数の骨組み</h3>
+        <pre>def grade(score):
+    if score >= 90:
+        return "A"
+    elif ...
+    ...</pre>
+        <p><code>return</code> で値を返すと、呼び出し側で受け取れます。</p>
+      </div>
+      <div class="hint-section">
+        <h3>呼び出し方</h3>
+        <pre>scores = [95, 80, 60, 30]
+for s in scores:
+    print(f"{s}点: {grade(s)}")</pre>
+        <p>f-stringの中で関数を呼び出してもOK！</p>
+      </div>
+      <div class="hint-section">
+        <h3>期待される出力</h3>
+        <pre>95点: A
+80点: B
+60点: C
+30点: D</pre>
+      </div>
+    `
+  },
+
+  // ============================================================
+  // ========== 🏋️ 練習問題セクション (chapter 101-106) ==========
+  // ============================================================
+  // ----- 練習：print・出力 -----
+  {
+    chapter: 101, chapterName: "🏋️ 練習：print・出力",
+    type: "practice",
+    title: "練習1: 自己紹介3行",
+    desc: "「私の名前は太郎です」「年齢は20歳です」「好きな食べ物はカレーです」と、3行に分けて表示してください。",
+    starter: "",
+    expected: "私の名前は太郎です\n年齢は20歳です\n好きな食べ物はカレーです\n",
+    answer: 'print("私の名前は太郎です")\nprint("年齢は20歳です")\nprint("好きな食べ物はカレーです")',
+    hint: `
+      <div class="hint-section">
+        <h3>ポイント</h3>
+        <p><span class="term" data-term="print">print関数</span>を3回続けて使えばOK！</p>
+      </div>
+      <div class="hint-section">
+        <h3>書き方</h3>
+        <pre>print("1行目")
+print("2行目")
+print("3行目")</pre>
+      </div>
+    `
+  },
+  {
+    chapter: 101, chapterName: "🏋️ 練習：print・出力",
+    type: "practice",
+    title: "練習2: 区切り線を表示",
+    desc: "「===== メニュー =====」と1行で表示してください。",
+    starter: "",
+    expected: "===== メニュー =====\n",
+    answer: 'print("===== メニュー =====")',
+    hint: `
+      <div class="hint-section">
+        <h3>ポイント</h3>
+        <p>表示したい<span class="term" data-term="string">文字列</span>をそのまま<span class="term" data-term="print">print関数</span>に渡せばOK。</p>
+        <pre>print("===== メニュー =====")</pre>
+      </div>
+    `
+  },
+  // ----- 練習：変数と計算 -----
+  {
+    chapter: 102, chapterName: "🏋️ 練習：変数と計算",
+    type: "practice",
+    title: "練習3: 買い物の合計",
+    desc: "100円のリンゴ3個と150円のバナナ2本を買いました。合計金額を計算して表示してください。",
+    starter: "",
+    expected: "600\n",
+    answer: 'apple = 100\nbanana = 150\ntotal = apple * 3 + banana * 2\nprint(total)',
+    hint: `
+      <div class="hint-section">
+        <h3>ヒント</h3>
+        <p>それぞれの値段を<span class="term" data-term="variable">変数</span>に入れて、掛け算と足し算を組み合わせます。</p>
+        <pre>apple = 100
+banana = 150
+print(apple * 3 + banana * 2)</pre>
+      </div>
+    `
+  },
+  {
+    chapter: 102, chapterName: "🏋️ 練習：変数と計算",
+    type: "practice",
+    title: "練習4: 摂氏→華氏に変換",
+    desc: "摂氏25度を華氏に変換して表示してください。変換式は <code>F = C × 9 / 5 + 32</code> です。",
+    starter: "",
+    expected: "77.0\n",
+    answer: 'c = 25\nf = c * 9 / 5 + 32\nprint(f)',
+    hint: `
+      <div class="hint-section">
+        <h3>ヒント</h3>
+        <p><span class="term" data-term="variable">変数</span> <code>c</code> に 25 を入れて、計算式を組み立てます。</p>
+        <pre>c = 25
+f = c * 9 / 5 + 32
+print(f)</pre>
+      </div>
+      <div class="hint-section">
+        <h3>注意</h3>
+        <p>Pythonの <code>/</code> は小数で割るので、結果は <code>77.0</code> になります。</p>
+      </div>
+    `
+  },
+  {
+    chapter: 102, chapterName: "🏋️ 練習：変数と計算",
+    type: "practice",
+    title: "練習5: 自己紹介を1行で",
+    desc: '変数 <code>name</code> に「花子」、<code>age</code> に 25 を入れて、「私の名前は花子、25歳です」と1行で表示してください。f-stringを使いましょう。',
+    starter: "",
+    expected: "私の名前は花子、25歳です\n",
+    answer: 'name = "花子"\nage = 25\nprint(f"私の名前は{name}、{age}歳です")',
+    hint: `
+      <div class="hint-section">
+        <h3>ヒント</h3>
+        <p><span class="term" data-term="fstring">f-string</span>を使えば、<span class="term" data-term="variable">変数</span>を1行に埋め込めます。</p>
+        <pre>print(f"私の名前は{name}、{age}歳です")</pre>
+      </div>
+    `
+  },
+  // ----- 練習：条件分岐 -----
+  {
+    chapter: 103, chapterName: "🏋️ 練習：条件分岐",
+    type: "practice",
+    title: "練習6: 偶数か奇数か",
+    desc: '変数 <code>n</code> に 7 を入れて、偶数なら「偶数」、奇数なら「奇数」と表示してください。',
+    starter: "",
+    expected: "奇数\n",
+    answer: 'n = 7\nif n % 2 == 0:\n    print("偶数")\nelse:\n    print("奇数")',
+    hint: `
+      <div class="hint-section">
+        <h3>偶数判定のしくみ</h3>
+        <p><span class="term" data-term="modulo">剰余演算子</span> <code>%</code> で 2 で割ったあまりを調べます。</p>
+        <ul>
+          <li>あまりが 0 → 偶数</li>
+          <li>あまりが 1 → 奇数</li>
+        </ul>
+      </div>
+      <div class="hint-section">
+        <h3>書き方</h3>
+        <pre>if n % 2 == 0:
+    print("偶数")
+else:
+    print("奇数")</pre>
+      </div>
+    `
+  },
+  {
+    chapter: 103, chapterName: "🏋️ 練習：条件分岐",
+    type: "practice",
+    title: "練習7: 正負ゼロ判定",
+    desc: '変数 <code>x</code> に -3 を入れて、正なら「正の数」、負なら「負の数」、0なら「ゼロ」と表示してください。',
+    starter: "",
+    expected: "負の数\n",
+    answer: 'x = -3\nif x > 0:\n    print("正の数")\nelif x < 0:\n    print("負の数")\nelse:\n    print("ゼロ")',
+    hint: `
+      <div class="hint-section">
+        <h3>ヒント</h3>
+        <p>3つの場合分けは <span class="term" data-term="ifstmt">if</span> / <span class="term" data-term="elifstmt">elif</span> / <span class="term" data-term="elsestmt">else</span> で書きます。</p>
+        <pre>if x > 0:
+    print("正の数")
+elif x < 0:
+    print("負の数")
+else:
+    print("ゼロ")</pre>
+      </div>
+    `
+  },
+  {
+    chapter: 103, chapterName: "🏋️ 練習：条件分岐",
+    type: "practice",
+    title: "練習8: 年齢区分",
+    desc: '変数 <code>age</code> に 70 を入れて、18未満なら「子供」、65未満なら「大人」、それ以外なら「高齢者」と表示してください。',
+    starter: "",
+    expected: "高齢者\n",
+    answer: 'age = 70\nif age < 18:\n    print("子供")\nelif age < 65:\n    print("大人")\nelse:\n    print("高齢者")',
+    hint: `
+      <div class="hint-section">
+        <h3>ポイント</h3>
+        <p><span class="term" data-term="elifstmt">elif</span> は上から順に判定され、最初に当てはまった条件が実行されます。</p>
+        <pre>if age < 18:
+    print("子供")
+elif age < 65:
+    print("大人")
+else:
+    print("高齢者")</pre>
+      </div>
+    `
+  },
+  // ----- 練習：繰り返し -----
+  {
+    chapter: 104, chapterName: "🏋️ 練習：繰り返し",
+    type: "practice",
+    title: "練習9: 1から10の合計",
+    desc: "1から10までの合計を計算して表示してください。",
+    starter: "",
+    expected: "55\n",
+    answer: 'total = 0\nfor i in range(1, 11):\n    total += i\nprint(total)',
+    hint: `
+      <div class="hint-section">
+        <h3>合計を計算するパターン</h3>
+        <p><span class="term" data-term="variable">変数</span> <code>total</code> を 0 から始めて、<span class="term" data-term="forstmt">for文</span>で足していきます。</p>
+        <pre>total = 0
+for i in range(1, 11):
+    total += i
+print(total)</pre>
+        <p><code>total += i</code> は <code>total = total + i</code> と同じ意味（短縮形）です。</p>
+      </div>
+    `
+  },
+  {
+    chapter: 104, chapterName: "🏋️ 練習：繰り返し",
+    type: "practice",
+    title: "練習10: 偶数だけ表示",
+    desc: "1から10までのうち、偶数だけを1行ずつ表示してください。",
+    starter: "",
+    expected: "2\n4\n6\n8\n10\n",
+    answer: 'for i in range(1, 11):\n    if i % 2 == 0:\n        print(i)',
+    hint: `
+      <div class="hint-section">
+        <h3>for + if の組み合わせ</h3>
+        <p><span class="term" data-term="forstmt">for文</span>の中で<span class="term" data-term="ifstmt">if文</span>を使い、条件を満たすときだけ表示します。</p>
+        <pre>for i in range(1, 11):
+    if i % 2 == 0:
+        print(i)</pre>
+      </div>
+    `
+  },
+  {
+    chapter: 104, chapterName: "🏋️ 練習：繰り返し",
+    type: "practice",
+    title: "練習11: 5の階乗",
+    desc: "5の階乗（1×2×3×4×5）を計算して表示してください。",
+    starter: "",
+    expected: "120\n",
+    answer: 'result = 1\nfor i in range(1, 6):\n    result *= i\nprint(result)',
+    hint: `
+      <div class="hint-section">
+        <h3>掛け算を積み上げるパターン</h3>
+        <p>合計と似ていますが、初期値は <strong>1</strong>、計算は <strong>掛け算</strong> で行います。</p>
+        <pre>result = 1
+for i in range(1, 6):
+    result *= i
+print(result)</pre>
+        <p><code>result *= i</code> は <code>result = result * i</code> と同じ。</p>
+      </div>
+    `
+  },
+  {
+    chapter: 104, chapterName: "🏋️ 練習：繰り返し",
+    type: "practice",
+    title: "練習12: カウントダウン",
+    desc: "変数 <code>n</code> を 5 から始めて、while文で 5,4,3,2,1 と1行ずつ表示し、最後に「発射！」と表示してください。",
+    starter: "",
+    expected: "5\n4\n3\n2\n1\n発射！\n",
+    answer: 'n = 5\nwhile n >= 1:\n    print(n)\n    n -= 1\nprint("発射！")',
+    hint: `
+      <div class="hint-section">
+        <h3>ヒント</h3>
+        <p><span class="term" data-term="whilestmt">while文</span>でカウントダウン。<code>n</code> を 1 ずつ減らします。</p>
+        <pre>n = 5
+while n >= 1:
+    print(n)
+    n -= 1
+print("発射！")</pre>
+        <p><code>n -= 1</code> は <code>n = n - 1</code> と同じ。</p>
+      </div>
+    `
+  },
+  // ----- 練習：データ構造 -----
+  {
+    chapter: 105, chapterName: "🏋️ 練習：データ構造",
+    type: "practice",
+    title: "練習13: リストの合計",
+    desc: "リスト <code>nums = [3, 1, 4, 1, 5, 9, 2, 6]</code> の全要素の合計を表示してください。",
+    starter: "nums = [3, 1, 4, 1, 5, 9, 2, 6]\n",
+    expected: "31\n",
+    answer: 'nums = [3, 1, 4, 1, 5, 9, 2, 6]\ntotal = 0\nfor n in nums:\n    total += n\nprint(total)',
+    hint: `
+      <div class="hint-section">
+        <h3>ヒント</h3>
+        <p><span class="term" data-term="list">リスト</span>の全要素を<span class="term" data-term="forstmt">for文</span>で回しながら、合計用の<span class="term" data-term="variable">変数</span>に足していきます。</p>
+        <pre>total = 0
+for n in nums:
+    total += n
+print(total)</pre>
+      </div>
+    `
+  },
+  {
+    chapter: 105, chapterName: "🏋️ 練習：データ構造",
+    type: "practice",
+    title: "練習14: リストの最大値",
+    desc: "リスト <code>nums = [3, 1, 4, 1, 5, 9, 2, 6]</code> の中で最も大きい数を表示してください。",
+    starter: "nums = [3, 1, 4, 1, 5, 9, 2, 6]\n",
+    expected: "9\n",
+    answer: 'nums = [3, 1, 4, 1, 5, 9, 2, 6]\nmax_n = nums[0]\nfor n in nums:\n    if n > max_n:\n        max_n = n\nprint(max_n)',
+    hint: `
+      <div class="hint-section">
+        <h3>最大値を求めるパターン</h3>
+        <ol style="margin-left:20px;">
+          <li>最初の要素を「現時点の最大」として記録</li>
+          <li>2つ目以降を順に見て、それより大きければ更新</li>
+        </ol>
+        <pre>max_n = nums[0]
+for n in nums:
+    if n > max_n:
+        max_n = n
+print(max_n)</pre>
+      </div>
+    `
+  },
+  {
+    chapter: 105, chapterName: "🏋️ 練習：データ構造",
+    type: "practice",
+    title: "練習15: リストの平均値",
+    desc: "リスト <code>scores = [80, 90, 70, 85, 95]</code> の平均値を表示してください。",
+    starter: "scores = [80, 90, 70, 85, 95]\n",
+    expected: "84.0\n",
+    answer: 'scores = [80, 90, 70, 85, 95]\ntotal = 0\nfor s in scores:\n    total += s\nprint(total / len(scores))',
+    hint: `
+      <div class="hint-section">
+        <h3>平均 = 合計 ÷ 個数</h3>
+        <p>合計は<span class="term" data-term="forstmt">for文</span>で、個数は<span class="term" data-term="len">len関数</span>で取得します。</p>
+        <pre>total = 0
+for s in scores:
+    total += s
+print(total / len(scores))</pre>
+      </div>
+    `
+  },
+  {
+    chapter: 105, chapterName: "🏋️ 練習：データ構造",
+    type: "practice",
+    title: "練習16: 辞書を全部表示",
+    desc: '辞書 <code>fruits = {"apple": 100, "banana": 80, "orange": 120}</code> の全てのキーと値を「キー: 値」の形で1行ずつ表示してください。',
+    starter: 'fruits = {"apple": 100, "banana": 80, "orange": 120}\n',
+    expected: "apple: 100\nbanana: 80\norange: 120\n",
+    answer: 'fruits = {"apple": 100, "banana": 80, "orange": 120}\nfor key in fruits:\n    print(f"{key}: {fruits[key]}")',
+    hint: `
+      <div class="hint-section">
+        <h3>辞書をforで回す</h3>
+        <p><span class="term" data-term="dict">辞書</span>を<span class="term" data-term="forstmt">for文</span>で回すと、キーが1つずつ取り出せます。</p>
+        <pre>for key in fruits:
+    print(f"{key}: {fruits[key]}")</pre>
+      </div>
+    `
+  },
+  // ----- 練習：関数 -----
+  {
+    chapter: 106, chapterName: "🏋️ 練習：関数",
+    type: "practice",
+    title: "練習17: 二乗を返す関数",
+    desc: "数値を受け取って二乗を返す関数 <code>square(n)</code> を作り、7を渡した結果を表示してください。",
+    starter: "",
+    expected: "49\n",
+    answer: 'def square(n):\n    return n * n\n\nprint(square(7))',
+    hint: `
+      <div class="hint-section">
+        <h3>ヒント</h3>
+        <p><span class="term" data-term="returnval">return</span>で値を返します。</p>
+        <pre>def square(n):
+    return n * n
+
+print(square(7))</pre>
+      </div>
+    `
+  },
+  {
+    chapter: 106, chapterName: "🏋️ 練習：関数",
+    type: "practice",
+    title: "練習18: 二つの数の和",
+    desc: "2つの数の和を返す関数 <code>add(a, b)</code> を作り、10と20を渡した結果を表示してください。",
+    starter: "",
+    expected: "30\n",
+    answer: 'def add(a, b):\n    return a + b\n\nprint(add(10, 20))',
+    hint: `
+      <div class="hint-section">
+        <h3>引数を2つ取る関数</h3>
+        <p><span class="term" data-term="argument">引数</span>は <code>,</code> で区切って並べます。</p>
+        <pre>def add(a, b):
+    return a + b
+
+print(add(10, 20))</pre>
+      </div>
+    `
+  },
+  {
+    chapter: 106, chapterName: "🏋️ 練習：関数",
+    type: "practice",
+    title: "練習19: リストの合計を返す関数",
+    desc: "リストを受け取って、その合計を返す関数 <code>sum_list(nums)</code> を作り、<code>[1, 2, 3, 4, 5]</code> を渡した結果を表示してください。",
+    starter: "",
+    expected: "15\n",
+    answer: 'def sum_list(nums):\n    total = 0\n    for n in nums:\n        total += n\n    return total\n\nprint(sum_list([1, 2, 3, 4, 5]))',
+    hint: `
+      <div class="hint-section">
+        <h3>関数の中でループ</h3>
+        <p>関数の中でも<span class="term" data-term="forstmt">for文</span>が使えます。計算結果を<span class="term" data-term="returnval">return</span>で返しましょう。</p>
+        <pre>def sum_list(nums):
+    total = 0
+    for n in nums:
+        total += n
+    return total
+
+print(sum_list([1, 2, 3, 4, 5]))</pre>
+      </div>
+    `
+  },
+  {
+    chapter: 106, chapterName: "🏋️ 練習：関数",
+    type: "practice",
+    title: "練習20: 偶数判定関数",
+    desc: "整数を受け取って、偶数なら <code>True</code>、奇数なら <code>False</code> を返す関数 <code>is_even(n)</code> を作り、8を渡した結果を表示してください。",
+    starter: "",
+    expected: "True\n",
+    answer: 'def is_even(n):\n    return n % 2 == 0\n\nprint(is_even(8))',
+    hint: `
+      <div class="hint-section">
+        <h3>比較の結果を返す</h3>
+        <p><span class="term" data-term="comparison">比較演算子</span> <code>==</code> の結果は <code>True</code> か <code>False</code>。それをそのまま<span class="term" data-term="returnval">return</span>できます。</p>
+        <pre>def is_even(n):
+    return n % 2 == 0
+
+print(is_even(8))</pre>
+      </div>
+    `
+  }
+];
+
+// ============================================================
+// バージョン管理（旧データのクリア）
+// ============================================================
+const VERSION = 'v3';
+if (localStorage.getItem('lp_version') !== VERSION) {
+  localStorage.removeItem('cleared');
+  localStorage.removeItem('codes');
+  localStorage.setItem('lp_version', VERSION);
+}
+
+// ============================================================
+// 状態管理
+// ============================================================
+let currentIndex = 0;
+let pyodide = null;
+const cleared = new Set(JSON.parse(localStorage.getItem('cleared') || '[]'));
+const savedCodes = JSON.parse(localStorage.getItem('codes') || '{}');
+
+// ============================================================
+// DOM要素
+// ============================================================
+const editor = document.getElementById('editor');
+const problemList = document.getElementById('problem-list');
+const problemTitle = document.getElementById('problem-title');
+const problemDesc = document.getElementById('problem-desc');
+const hintContent = document.getElementById('hint-content');
+const result = document.getElementById('result');
+const btnGrade = document.getElementById('btn-grade');
+const btnRun = document.getElementById('btn-run');
+const btnAnswer = document.getElementById('btn-answer');
+const btnReset = document.getElementById('btn-reset');
+const statusEl = document.getElementById('status');
+const loading = document.getElementById('loading');
+const modal = document.getElementById('modal');
+const modalTitle = document.getElementById('modal-title');
+const modalBody = document.getElementById('modal-body');
+const modalClose = document.getElementById('modal-close');
+
+// 進捗表示
+statusEl.textContent = `進捗: ${cleared.size} / ${problems.length}`;
+
+// ============================================================
+// 問題リスト描画（章ごとにグルーピング）
+// ============================================================
+function renderProblemList() {
+  problemList.innerHTML = '';
+  let lastChapter = null;
+  let practiceNum = 0;
+  problems.forEach((p, i) => {
+    // 練習問題セクションの大見出し（最初の練習問題の直前に表示）
+    if (p.chapter >= 100 && lastChapter !== null && lastChapter < 100) {
+      const sd = document.createElement('div');
+      sd.className = 'section-divider';
+      sd.textContent = '🏋️ 練習問題';
+      problemList.appendChild(sd);
+    }
+    if (p.chapter !== lastChapter) {
+      const ch = document.createElement('div');
+      ch.className = 'chapter-header';
+      ch.textContent = p.chapterName;
+      problemList.appendChild(ch);
+      lastChapter = p.chapter;
+    }
+    if (p.type === 'practice') practiceNum++;
+    const item = document.createElement('div');
+    item.className = 'problem-item';
+    if (p.type === 'project') item.classList.add('project');
+    if (p.type === 'practice') item.classList.add('practice');
+    if (i === currentIndex) item.classList.add('active');
+    if (cleared.has(i)) item.classList.add('cleared');
+    let icon;
+    if (p.type === 'project') icon = '🏆';
+    else if (p.type === 'practice') icon = cleared.has(i) ? '✓' : `P${practiceNum}`;
+    else icon = cleared.has(i) ? '✓' : (i + 1);
+    const titleText = p.title.replace(/^(\d+\.|🏆 ミニプロジェクト\d+:|練習\d+:)\s*/, '');
+    item.innerHTML = `<span class="badge">${icon}</span><span>${titleText}</span>`;
+    item.addEventListener('click', () => selectProblem(i));
+    problemList.appendChild(item);
+  });
+  statusEl.textContent = `進捗: ${cleared.size} / ${problems.length}`;
+}
+
+// ============================================================
+// 問題選択
+// ============================================================
+function selectProblem(index) {
+  if (currentIndex !== null) {
+    savedCodes[currentIndex] = editor.value;
+    localStorage.setItem('codes', JSON.stringify(savedCodes));
+  }
+  currentIndex = index;
+  const p = problems[index];
+  let typeBadge = '';
+  if (p.type === 'project') typeBadge = '<span class="project-badge">ミニプロジェクト</span>';
+  else if (p.type === 'practice') typeBadge = '<span class="practice-badge">練習問題</span>';
+  problemTitle.innerHTML = typeBadge + p.title;
+  problemDesc.innerHTML = p.desc;
+  // 練習問題ではコード例（<pre>）をホールド表示にする
+  let hintHtml = p.hint;
+  if (p.type === 'practice') {
+    hintHtml = hintHtml.replace(/<pre>([\s\S]*?)<\/pre>/g, (_m, body) =>
+      `<div class="code-reveal"><button class="reveal-btn" type="button">押している間だけコードを表示</button><pre class="hidden-code">${body}</pre></div>`
+    );
+  }
+  hintContent.innerHTML = hintHtml;
+  attachRevealHandlers();
+  editor.value = savedCodes[index] !== undefined ? savedCodes[index] : p.starter;
+  result.textContent = 'ここに結果が表示されます。';
+  result.className = 'result';
+  renderProblemList();
+  editor.focus();
+}
+
+// 押している間だけコードを表示するハンドラ
+function attachRevealHandlers() {
+  hintContent.querySelectorAll('.reveal-btn').forEach(btn => {
+    const pre = btn.nextElementSibling;
+    const show = () => { pre.classList.add('visible'); btn.classList.add('pressed'); };
+    const hide = () => { pre.classList.remove('visible'); btn.classList.remove('pressed'); };
+    btn.addEventListener('mousedown', show);
+    btn.addEventListener('mouseup', hide);
+    btn.addEventListener('mouseleave', hide);
+    btn.addEventListener('touchstart', (e) => { e.preventDefault(); show(); }, { passive: false });
+    btn.addEventListener('touchend', hide);
+    btn.addEventListener('touchcancel', hide);
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+}
+
+// ============================================================
+// 用語辞典モーダル
+// ============================================================
+function showDictionary(termKey) {
+  const entry = dictionary[termKey];
+  if (!entry) return;
+  modalTitle.innerHTML = `📖 ${entry.title}`;
+  modalBody.innerHTML = entry.body;
+  modal.classList.add('show');
+}
+function hideDictionary() {
+  modal.classList.remove('show');
+}
+
+// クリック委譲：ヒントとモーダル内の用語タグ両方に対応
+document.body.addEventListener('click', (e) => {
+  if (e.target.classList && e.target.classList.contains('term')) {
+    const key = e.target.dataset.term;
+    if (key) showDictionary(key);
+  }
+});
+modalClose.addEventListener('click', hideDictionary);
+modal.addEventListener('click', (e) => {
+  if (e.target === modal) hideDictionary();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') hideDictionary();
+});
+
+// ============================================================
+// Tabキーでインデント
+// ============================================================
+editor.addEventListener('keydown', (e) => {
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const start = editor.selectionStart;
+    const end = editor.selectionEnd;
+    editor.value = editor.value.substring(0, start) + '    ' + editor.value.substring(end);
+    editor.selectionStart = editor.selectionEnd = start + 4;
+  }
+});
+editor.addEventListener('input', () => {
+  savedCodes[currentIndex] = editor.value;
+  localStorage.setItem('codes', JSON.stringify(savedCodes));
+});
+
+// ============================================================
+// Pythonコード実行
+// ============================================================
+async function runPython(code) {
+  let output = '';
+  pyodide.setStdout({ batched: (text) => { output += text + '\n'; } });
+  pyodide.setStderr({ batched: (text) => { output += text + '\n'; } });
+  try {
+    await pyodide.runPythonAsync(code);
+    return { ok: true, output };
+  } catch (err) {
+    return { ok: false, output, error: err.message };
+  }
+}
+
+// ============================================================
+// 採点
+// ============================================================
+btnGrade.addEventListener('click', async () => {
+  const code = editor.value;
+  if (!code.trim()) {
+    showResult('error', 'コードが入力されていません。');
+    return;
+  }
+  showResult('', '採点中...');
+  const { ok, output, error } = await runPython(code);
+  if (!ok) {
+    showResult('error', `❌ エラーが発生しました:\n${error}`);
+    return;
+  }
+  const expected = problems[currentIndex].expected;
+  if (output === expected) {
+    const t = problems[currentIndex].type;
+    let msg;
+    if (t === 'project') {
+      msg = `🏆 ミニプロジェクト達成！素晴らしいです！\n\n出力:\n${output.slice(0, 500)}${output.length > 500 ? '\n...(以下省略)' : ''}`;
+    } else if (t === 'practice') {
+      msg = `💪 練習問題クリア！その調子！\n\n出力:\n${output}`;
+    } else {
+      msg = `🎉 正解です！よくできました！\n\n出力:\n${output}`;
+    }
+    showResult('success', msg);
+    cleared.add(currentIndex);
+    localStorage.setItem('cleared', JSON.stringify([...cleared]));
+    renderProblemList();
+  } else {
+    const expDisp = expected.length > 400 ? expected.slice(0, 400) + '\n...(省略)' : expected;
+    const outDisp = output.length > 400 ? output.slice(0, 400) + '\n...(省略)' : output;
+    showResult('error', `❌ 出力が一致しません。\n\n期待される出力:\n${expDisp}\n\nあなたの出力:\n${outDisp || '(出力なし)'}`);
+  }
+});
+
+// ============================================================
+// 実行のみ
+// ============================================================
+btnRun.addEventListener('click', async () => {
+  const code = editor.value;
+  if (!code.trim()) {
+    showResult('error', 'コードが入力されていません。');
+    return;
+  }
+  showResult('', '実行中...');
+  const { ok, output, error } = await runPython(code);
+  if (!ok) {
+    showResult('error', `エラー:\n${error}\n\n${output ? '出力(途中まで):\n' + output : ''}`);
+  } else {
+    const outDisp = output.length > 800 ? output.slice(0, 800) + '\n...(省略)' : output;
+    showResult('', `出力:\n${outDisp || '(出力なし)'}`);
+  }
+});
+
+// ============================================================
+// 答えを見る / リセット
+// ============================================================
+btnAnswer.addEventListener('click', () => {
+  if (confirm('答えを表示しますか？')) {
+    editor.value = problems[currentIndex].answer;
+    savedCodes[currentIndex] = editor.value;
+    localStorage.setItem('codes', JSON.stringify(savedCodes));
+  }
+});
+btnReset.addEventListener('click', () => {
+  if (confirm('このコードを初期状態に戻しますか？')) {
+    editor.value = problems[currentIndex].starter;
+    savedCodes[currentIndex] = editor.value;
+    localStorage.setItem('codes', JSON.stringify(savedCodes));
+    result.textContent = 'ここに結果が表示されます。';
+    result.className = 'result';
+  }
+});
+
+function showResult(type, text) {
+  result.className = 'result' + (type ? ' ' + type : '');
+  result.textContent = text;
+}
+
+// ============================================================
+// Pyodide初期化
+// ============================================================
+async function init() {
+  renderProblemList();
+  selectProblem(0);
+  try {
+    pyodide = await loadPyodide();
+    btnGrade.disabled = false;
+    btnRun.disabled = false;
+    loading.style.display = 'none';
+  } catch (e) {
+    loading.innerHTML = '<div style="color:#b53726;">Pythonの読み込みに失敗しました。インターネット接続を確認して、ページを再読み込みしてください。</div>';
+  }
+}
+
+init();
+</script>
+</body>
+</html>
