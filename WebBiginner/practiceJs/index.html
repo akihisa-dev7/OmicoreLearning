@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>テトリスを作ろう — JavaScript 実践</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ══ PROLOGUE ══ -->
+<section id="prologue">
+  <div class="pro-left">
+    <div class="pro-badge">JavaScript 実践</div>
+    <h1 class="pro-title">テトリスを<br>作ろう</h1>
+    <p class="pro-lead">
+      まずは<strong>完成版</strong>を遊んでみよう。<br>
+      これを、JavaScript でゼロから一緒に作っていく。
+    </p>
+    <div class="pro-steps">
+      <div class="pro-step"><span class="step-num">01</span>HTML で画面の骨組みを作る</div>
+      <div class="pro-step"><span class="step-num">02</span>Canvas でブロックを描く</div>
+      <div class="pro-step"><span class="step-num">03</span>ピースを定義して落とす</div>
+      <div class="pro-step"><span class="step-num">04</span>キーボードで操作する</div>
+      <div class="pro-step"><span class="step-num">05</span>衝突・消去・スコアを実装</div>
+      <div class="pro-step"><span class="step-num">完</span>テトリス完成！</div>
+    </div>
+    <button class="pro-start-btn" onclick="startLearning()">学習を始める ▶</button>
+  </div>
+  <div class="pro-right">
+    <div class="pro-game-label">▶ 遊んでみよう（完成版）</div>
+    <iframe id="demoFrame" src="complete_tetris.html" class="demo-frame" tabindex="-1"></iframe>
+    <div class="pro-key-hint">← → 移動 &nbsp;↑ 回転 &nbsp;↓ 落下 &nbsp;Space ハードドロップ</div>
+  </div>
+</section>
+
+<!-- ══ LEARNING ══ -->
+<section id="learning" style="display:none;">
+
+  <header class="learn-header">
+    <button class="hdr-btn" id="prevBtn" onclick="prevChapter()">← 前の章</button>
+    <div class="hdr-center">
+      <div class="hdr-chapter" id="hdrChapter"></div>
+      <div class="hdr-bar"><div class="hdr-fill" id="hdrFill"></div></div>
+    </div>
+    <button class="hdr-btn hdr-btn-next" id="nextBtn" onclick="nextChapter()">次の章 →</button>
+  </header>
+
+  <div class="learn-body">
+
+    <!-- Left: explanation -->
+    <aside class="exp-panel" id="expPanel">
+      <div class="exp-chapter-title" id="expTitle"></div>
+      <div class="exp-goal" id="expGoal"></div>
+      <div class="exp-steps" id="expSteps"></div>
+    </aside>
+
+    <!-- Center: editor -->
+    <main class="editor-panel">
+      <div class="editor-topbar">
+        <span class="file-badge" id="fileBadge">game.js</span>
+        <div class="editor-actions">
+          <button class="btn-run"    onclick="runCode()">▶ 実行</button>
+          <button class="btn-hint"   onclick="showHint()">💡 ヒント</button>
+          <button class="btn-answer" onclick="showAnswer()">答えを見る</button>
+        </div>
+      </div>
+      <div class="editor-wrap">
+        <textarea id="codeEditor" class="code-editor" spellcheck="false"></textarea>
+      </div>
+      <div class="hint-bar" id="hintBar" style="display:none;"></div>
+    </main>
+
+    <!-- Right: preview -->
+    <aside class="preview-panel">
+      <div class="preview-topbar">
+        <span class="preview-label">🎮 プレビュー</span>
+        <button class="preview-refresh" onclick="runCode()">↺</button>
+      </div>
+      <iframe id="previewFrame" class="preview-frame"></iframe>
+      <div class="preview-note" id="previewNote"></div>
+    </aside>
+
+  </div>
+</section>
+
+<!-- Answer modal -->
+<div class="modal-overlay" id="answerModal" onclick="closeAnswer(event)">
+  <div class="modal-box">
+    <div class="modal-hd">
+      <span>💡 答え</span>
+      <button class="modal-x" onclick="closeAnswer()">✕</button>
+    </div>
+    <pre class="modal-code" id="answerCode"></pre>
+  </div>
+</div>
+
+<script src="js/chapters.js"></script>
+<script src="js/runner.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
